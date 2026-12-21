@@ -1,0 +1,91 @@
+#!/bin/bash
+
+# Dossier core si pas déjà créé
+mkdir -p tef-electron-app/core
+
+# TESong.js
+cat > tef-electron-app/core/TESong.js <<'EOL'
+const TEFileMetadata = require('../utils/TEFileMetadata');
+const TESongMetadata = require('../utils/TESongMetadata');
+const TEComponentNote = require('../utils/TEComponentNote');
+const TEComponentChord = require('../utils/TEComponentChord');
+const TEComponentTempoChange = require('../utils/TEComponentTempoChange');
+const TEComponentTextEvent = require('../utils/TEComponentTextEvent');
+
+class TESong {
+    constructor() {
+        this.fileMetadata = new TEFileMetadata();
+        this.songMetadata = new TESongMetadata();
+        this.tracks = [];
+        this.measures = [];
+        this.components = [];
+    }
+
+    addComponent(component) {
+        this.components.push(component);
+    }
+
+    addTrack(track) {
+        this.tracks.push(track);
+    }
+
+    addMeasure(measure) {
+        this.measures.push(measure);
+    }
+}
+
+module.exports = TESong;
+EOL
+
+# tefParser.js
+cat > tef-electron-app/core/tefParser.js <<'EOL'
+const fs = require('fs');
+const TESong = require('./TESong');
+const TEComponentNote = require('../utils/TEComponentNote');
+const TEComponentChord = require('../utils/TEComponentChord');
+const TEComponentTempoChange = require('../utils/TEComponentTempoChange');
+const TEComponentTextEvent = require('../utils/TEComponentTextEvent');
+
+class TEFParser {
+    static parseFile(filePath) {
+        const content = fs.readFileSync(filePath, 'utf-8');
+        const lines = content.split(/\r?\n/);
+        const song = new TESong();
+
+        lines.forEach(line => {
+            if(line.startsWith('NOTE')) {
+                const parts = line.split(',');
+                const note = new TEComponentNote({
+                    string: parseInt(parts[1]),
+                    fret: parseInt(parts[2])
+                });
+                song.addComponent(note);
+            } else if(line.startsWith('CHORD')) {
+                const parts = line.split(',');
+                const chord = new TEComponentChord({
+                    chordName: parts[1]
+                });
+                song.addComponent(chord);
+            } else if(line.startsWith('TEMPO')) {
+                const parts = line.split(',');
+                const tempoChange = new TEComponentTempoChange({
+                    tempo: parseInt(parts[1])
+                });
+                song.addComponent(tempoChange);
+            } else if(line.startsWith('TEXT')) {
+                const parts = line.split(',');
+                const textEvent = new TEComponentTextEvent({
+                    text: parts[1]
+                });
+                song.addComponent(textEvent);
+            }
+        });
+
+        return song;
+    }
+}
+
+module.exports = TEFParser;
+EOL
+
+echo "TESong.js et tefParser.js créés, parser prêt à l'emploi."

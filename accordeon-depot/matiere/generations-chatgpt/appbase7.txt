@@ -1,0 +1,109 @@
+#!/bin/bash
+
+# Dossier utils si pas déjà créé
+mkdir -p tef-electron-app/utils
+
+# TEFileMetadata.js
+cat > tef-electron-app/utils/TEFileMetadata.js <<'EOL'
+class TEFileMetadata {
+    constructor(options = {}) {
+        this.fileName = options.fileName || "";
+        this.fileVersion = options.fileVersion || "";
+        this.encoding = options.encoding || "UTF-8";
+    }
+}
+
+module.exports = TEFileMetadata;
+EOL
+
+# TESongMetadata.js
+cat > tef-electron-app/utils/TESongMetadata.js <<'EOL'
+class TESongMetadata {
+    constructor(options = {}) {
+        this.songTitle = options.songTitle || "";
+        this.authorName = options.authorName || "";
+        this.comments = options.comments || "";
+        this.notes = options.notes || "";
+        this.url = options.url || "";
+        this.copyright = options.copyright || "";
+        this.lyrics = options.lyrics || [];
+        this.textEvents = options.textEvents || [];
+    }
+}
+
+module.exports = TESongMetadata;
+EOL
+
+# TEComponentBase.js
+cat > tef-electron-app/utils/TEComponentBase.js <<'EOL'
+class TEComponentBase {
+    constructor(options = {}) {
+        this.startLocation = options.startLocation || 0;
+        this.endLocation = options.endLocation || 0;
+    }
+}
+
+module.exports = TEComponentBase;
+EOL
+
+# TEComponentNote.js
+cat > tef-electron-app/utils/TEComponentNote.js <<'EOL'
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentNote extends TEComponentBase {
+    constructor(options = {}) {
+        super(options);
+        this.string = options.string || 0;
+        this.fret = options.fret || 0;
+        this.velocity = options.velocity || 100;
+        this.isRest = options.isRest || false;
+    }
+}
+
+module.exports = TEComponentNote;
+EOL
+
+# TEComponentChord.js
+cat > tef-electron-app/utils/TEComponentChord.js <<'EOL'
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentChord extends TEComponentBase {
+    constructor(options = {}) {
+        super(options);
+        this.chordName = options.chordName || "";
+        this.fingering = options.fingering || [];
+    }
+}
+
+module.exports = TEComponentChord;
+EOL
+
+# TEComponentTempoChange.js
+cat > tef-electron-app/utils/TEComponentTempoChange.js <<'EOL'
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentTempoChange extends TEComponentBase {
+    constructor(options = {}) {
+        super(options);
+        this.tempo = options.tempo || 120;
+    }
+}
+
+module.exports = TEComponentTempoChange;
+EOL
+
+# TEComponentTextEvent.js
+cat > tef-electron-app/utils/TEComponentTextEvent.js <<'EOL'
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentTextEvent extends TEComponentBase {
+    constructor(options = {}) {
+        super(options);
+        this.text = options.text || "";
+    }
+}
+
+module.exports = TEComponentTextEvent;
+EOL
+
+echo "Modules TEFileMetadata, TESongMetadata et tous les TEComponent créés."

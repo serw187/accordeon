@@ -1,0 +1,121 @@
+
+
+
+----
+Parfait ! On va générer les fichiers manquants pour **les composants TEComponent**. On va continuer en Bash comme avant, chacun dans un fichier séparé pour que le parser soit vraiment complet.
+
+---
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentBase.js
+
+cat << 'EOF' > src/parser/TEComponentBase.js
+class TEComponentBase {
+    constructor(measure, positionInMeasure) {
+        this.measure = measure;
+        this.positionInMeasure = positionInMeasure;
+    }
+}
+
+module.exports = TEComponentBase;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentSymbol.js
+
+cat << 'EOF' > src/parser/TEComponentSymbol.js
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentSymbol extends TEComponentBase {
+    constructor(measure, positionInMeasure, symbol) {
+        super(measure, positionInMeasure);
+        this.symbol = symbol;
+    }
+}
+
+module.exports = TEComponentSymbol;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentTempoChange.js
+
+cat << 'EOF' > src/parser/TEComponentTempoChange.js
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentTempoChange extends TEComponentBase {
+    constructor(measure, positionInMeasure, bpm) {
+        super(measure, positionInMeasure);
+        this.bpm = bpm;
+    }
+}
+
+module.exports = TEComponentTempoChange;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentVoiceChange.js
+
+cat << 'EOF' > src/parser/TEComponentVoiceChange.js
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentVoiceChange extends TEComponentBase {
+    constructor(measure, positionInMeasure, voice) {
+        super(measure, positionInMeasure);
+        this.voice = voice;
+    }
+}
+
+module.exports = TEComponentVoiceChange;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentTextEvent.js
+
+cat << 'EOF' > src/parser/TEComponentTextEvent.js
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentTextEvent extends TEComponentBase {
+    constructor(measure, positionInMeasure, text) {
+        super(measure, positionInMeasure);
+        this.text = text;
+    }
+}
+
+module.exports = TEComponentTextEvent;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentSyncopation.js
+
+cat << 'EOF' > src/parser/TEComponentSyncopation.js
+const TEComponentBase = require('./TEComponentBase');
+
+class TEComponentSyncopation extends TEComponentBase {
+    constructor(measure, positionInMeasure, strength) {
+        super(measure, positionInMeasure);
+        this.strength = strength;
+    }
+}
+
+module.exports = TEComponentSyncopation;
+EOF
+```
+
+---
+
+✅ Après ces scripts, tous les **composants TEComponent** sont générés.
+
+Si tu veux, je peux maintenant générer un **script Bash final** qui va **assembler tout le parser complet et créer l’architecture de dossiers** pour que l’app Electron puisse directement l’utiliser.
+
+Veux‑tu que je fasse ça ?

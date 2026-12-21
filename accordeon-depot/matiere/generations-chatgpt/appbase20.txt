@@ -1,0 +1,145 @@
+Parfait. On va générer maintenant tous les fichiers manquants du parser TEF en **Bash**, en commençant par les **enums et objets manquants**. Je vais découper ça en plusieurs messages si nécessaire.
+
+---
+
+### 1️⃣ Script Bash pour `TEFontPreset.js`
+
+```bash
+#!/bin/bash
+cat << 'EOF' > parser/TEFontPreset.js
+const TEFontPreset = {
+    Standard: 0,
+    Bold: 1,
+    Italic: 2,
+    BoldItalic: 3,
+    getName: function(value) {
+        switch(value) {
+            case 0: return 'Standard';
+            case 1: return 'Bold';
+            case 2: return 'Italic';
+            case 3: return 'BoldItalic';
+            default: return 'Unknown';
+        }
+    }
+};
+
+module.exports = TEFontPreset;
+EOF
+
+echo "Generated parser/TEFontPreset.js"
+```
+
+---
+
+### 2️⃣ Script Bash pour `TENoteDuration.js`
+
+```bash
+#!/bin/bash
+cat << 'EOF' > parser/TENoteDuration.js
+const TENoteDuration = {
+    Whole: 1,
+    Half: 2,
+    Quarter: 4,
+    Eighth: 8,
+    Sixteenth: 16,
+    ThirtySecond: 32,
+    SixtyFourth: 64,
+    getName: function(value) {
+        switch(value) {
+            case 1: return 'Whole';
+            case 2: return 'Half';
+            case 4: return 'Quarter';
+            case 8: return 'Eighth';
+            case 16: return 'Sixteenth';
+            case 32: return 'ThirtySecond';
+            case 64: return 'SixtyFourth';
+            default: return 'Unknown';
+        }
+    }
+};
+
+module.exports = TENoteDuration;
+EOF
+
+echo "Generated parser/TENoteDuration.js"
+```
+
+---
+
+### 3️⃣ Script Bash pour `TEFileMetadataSyncopation.js`
+
+```bash
+#!/bin/bash
+cat << 'EOF' > parser/TEFileMetadataSyncopation.js
+const TEFileMetadataSyncopation = {
+    Straight: 0,
+    Swing: 1,
+    getName: function(value) {
+        switch(value) {
+            case 0: return 'Straight';
+            case 1: return 'Swing';
+            default: return 'Unknown';
+        }
+    }
+};
+
+module.exports = TEFileMetadataSyncopation;
+EOF
+
+echo "Generated parser/TEFileMetadataSyncopation.js"
+```
+
+---
+
+### 4️⃣ Script Bash pour les enums TETrack (`TETrackEnums.js`)
+
+```bash
+#!/bin/bash
+cat << 'EOF' > parser/TETrackEnums.js
+const TETrackTransposition = {
+    NoTransposition: 0,
+    PlusThreeSharpPlusNinth: 1,
+    PlusTwoSharpPlusSecond: 2,
+    PlusOneSharpPlusSeventh: 3,
+    MinusOneFlatMinusSeventh: 5,
+    MinusTwoFlatMinusSecond: 6,
+    MinusThreeFlatMinusNinth: 7
+};
+
+const TETrackMiddleCoffset = {
+    MiddleC15b: -12,
+    MiddleC8vb: 0,
+    MiddleCStandard: 12,
+    MiddleC8va: 24
+};
+
+const TETrackClef = {
+    NoClef: 0,
+    TrebleClef: 1,
+    BassClef: 2,
+    BaritoneBassClef: 3,
+    TenorClef: 4,
+    AltoClef: 5,
+    MezzoSuprano: 6,
+    Suprano: 7
+};
+
+module.exports = {
+    TETrackTransposition,
+    TETrackMiddleCoffset,
+    TETrackClef
+};
+EOF
+
+echo "Generated parser/TETrackEnums.js"
+```
+
+---
+
+Ces quatre scripts Bash génèrent les fichiers **enums manquants** pour le parser. Ils couvrent tous les types TEF qui n’avaient pas encore été implémentés.
+
+---
+
+Si tu veux, je peux maintenant générer **le fichier principal du parser (`parseTEF.js`)** qui lit un fichier TEF et crée toutes les instances JS correspondantes, avec la logique complète pour les mesures, tracks, composants et positions.
+
+Veux‑tu que je fasse ça maintenant ?

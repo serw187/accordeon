@@ -1,0 +1,220 @@
+```bash
+#!/bin/bash
+
+mkdir -p TEF-Accordion/src/core
+touch TEF-Accordion/src/core/TESong.js
+touch TEF-Accordion/src/core/TETrack.js
+touch TEF-Accordion/src/core/TEMeasure.js
+touch TEF-Accordion/src/core/TEPosition.js
+touch TEF-Accordion/src/core/TENote.js
+touch TEF-Accordion/src/core/TERest.js
+touch TEF-Accordion/src/core/TETimeSignature.js
+touch TEF-Accordion/src/core/TETempo.js
+touch TEF-Accordion/src/core/TEKeySignature.js
+
+mkdir -p TEF-Accordion/src/accordion
+touch TEF-Accordion/src/accordion/Accordion.js
+touch TEF-Accordion/src/accordion/AccordionKeyboard.js
+touch TEF-Accordion/src/accordion/AccordionRow.js
+touch TEF-Accordion/src/accordion/AccordionButton.js
+touch TEF-Accordion/src/accordion/AccordionBass.js
+touch TEF-Accordion/src/accordion/BellowsDirection.js
+touch TEF-Accordion/src/accordion/AccordionFingering.js
+touch TEF-Accordion/src/accordion/FingerChoice.js
+touch TEF-Accordion/src/accordion/BellowsRuleEngine.js
+touch TEF-Accordion/src/accordion/BellowsConstraint.js
+
+mkdir -p TEF-Accordion/src/tablature
+touch TEF-Accordion/src/tablature/Tablature.js
+touch TEF-Accordion/src/tablature/TablatureLine.js
+touch TEF-Accordion/src/tablature/TablatureSymbol.js
+touch TEF-Accordion/src/tablature/CADBTablature.js
+touch TEF-Accordion/src/tablature/CorgeronTablature.js
+touch TEF-Accordion/src/tablature/DESTablature.js
+touch TEF-Accordion/src/tablature/DESAnnotation.js
+touch TEF-Accordion/src/tablature/TablatureConverter.js
+
+mkdir -p TEF-Accordion/src/mapping
+touch TEF-Accordion/src/mapping/RH_2R_GC_21.json
+touch TEF-Accordion/src/mapping/RH_3R_GCF.json
+touch TEF-Accordion/src/mapping/LH_8Bass.json
+touch TEF-Accordion/src/mapping/LH_12Bass.json
+touch TEF-Accordion/src/mapping/KeyboardMapping.js
+touch TEF-Accordion/src/mapping/NoteToButtonResolver.js
+touch TEF-Accordion/src/mapping/ButtonToNoteResolver.js
+```
+```bash
+mkdir -p TEF-Accordion/src/import
+touch TEF-Accordion/src/import/TEFParser.js
+touch TEF-Accordion/src/import/MIDIParser.js
+touch TEF-Accordion/src/import/ABCParser.js
+touch TEF-Accordion/src/import/TXTParser.js
+touch TEF-Accordion/src/import/PDFParser.js
+touch TEF-Accordion/src/import/MusicXMLParser.js
+touch TEF-Accordion/src/import/ImportManager.js
+touch TEF-Accordion/src/import/PDFImportAdapter.js
+
+mkdir -p TEF-Accordion/src/export
+touch TEF-Accordion/src/export/TEFExporter.js
+touch TEF-Accordion/src/export/MIDIExporter.js
+touch TEF-Accordion/src/export/ABCExporter.js
+touch TEF-Accordion/src/export/TXTExporter.js
+touch TEF-Accordion/src/export/PDFExporter.js
+touch TEF-Accordion/src/export/MusicXMLExporter.js
+
+mkdir -p TEF-Accordion/src/bass
+touch TEF-Accordion/src/bass/BassPattern.js
+touch TEF-Accordion/src/bass/BassPatternParser.js
+touch TEF-Accordion/src/bass/BassGenerator.js
+touch TEF-Accordion/src/bass/ChordDictionary.js
+
+mkdir -p TEF-Accordion/src/addFkey
+touch TEF-Accordion/src/addFkey/AddFKeyGenerator.js
+touch TEF-Accordion/src/addFkey/AddFKeyPattern.js
+touch TEF-Accordion/src/addFkey/AddFKeyPatternParser.js
+touch TEF-Accordion/src/addFkey/ChordToNotesResolver.js
+```
+```bash
+mkdir -p TEF-Accordion/src/chords
+touch TEF-Accordion/src/chords/Chord.js
+touch TEF-Accordion/src/chords/ChordParser.js
+touch TEF-Accordion/src/chords/ChordSymbol.js
+touch TEF-Accordion/src/chords/ChordQuality.js
+touch TEF-Accordion/src/chords/ChordDictionary.json
+
+mkdir -p TEF-Accordion/src/editor
+touch TEF-Accordion/src/editor/TablatureEditor.js
+touch TEF-Accordion/src/editor/FingeringEditor.js
+touch TEF-Accordion/src/editor/ButtonChoiceEditor.js
+touch TEF-Accordion/src/editor/ConflictResolver.js
+
+mkdir -p TEF-Accordion/src/solver
+touch TEF-Accordion/src/solver/FingeringSolver.js
+touch TEF-Accordion/src/solver/FingeringCandidate.js
+touch TEF-Accordion/src/solver/FingeringScorer.js
+
+mkdir -p TEF-Accordion/src/validation
+touch TEF-Accordion/src/validation/SongValidator.js
+touch TEF-Accordion/src/validation/TablatureValidator.js
+touch TEF-Accordion/src/validation/AccordionValidator.js
+```
+```bash
+mkdir -p TEF-Accordion/src/utils
+touch TEF-Accordion/src/utils/DurationUtils.js
+touch TEF-Accordion/src/utils/RhythmUtils.js
+touch TEF-Accordion/src/utils/PitchUtils.js
+touch TEF-Accordion/src/utils/ValidationUtils.js
+touch TEF-Accordion/src/utils/Logger.js
+
+mkdir -p TEF-Accordion/electron
+touch TEF-Accordion/electron/main.js
+touch TEF-Accordion/electron/preload.js
+touch TEF-Accordion/electron/ipc.js
+
+mkdir -p TEF-Accordion/electron/renderer
+touch TEF-Accordion/electron/renderer/App.js
+touch TEF-Accordion/electron/renderer/Editor.js
+touch TEF-Accordion/electron/renderer/TablatureView.js
+touch TEF-Accordion/electron/renderer/TrackView.js
+
+mkdir -p TEF-Accordion/assets/fonts
+touch TEF-Accordion/assets/fonts/tablature.ttf
+
+mkdir -p TEF-Accordion/assets/icons
+touch TEF-Accordion/assets/icons/push.svg
+touch TEF-Accordion/assets/icons/draw.svg
+
+mkdir -p TEF-Accordion/assets/templates
+touch TEF-Accordion/assets/templates/cadb.html
+touch TEF-Accordion/assets/templates/corgeron.html
+```
+```bash
+mkdir -p TEF-Accordion/test/tablature
+touch TEF-Accordion/test/tablature/Tablature.test.js
+touch TEF-Accordion/test/tablature/CADBTablature.test.js
+touch TEF-Accordion/test/tablature/CorgeronTablature.test.js
+touch TEF-Accordion/test/tablature/DESTablature.test.js
+touch TEF-Accordion/test/tablature/TablatureConverter.test.js
+
+mkdir -p TEF-Accordion/test/import
+touch TEF-Accordion/test/import/TEFParser.test.js
+touch TEF-Accordion/test/import/MIDIParser.test.js
+touch TEF-Accordion/test/import/ABCParser.test.js
+touch TEF-Accordion/test/import/TXTParser.test.js
+touch TEF-Accordion/test/import/PDFParser.test.js
+touch TEF-Accordion/test/import/MusicXMLParser.test.js
+touch TEF-Accordion/test/import/ImportManager.test.js
+touch TEF-Accordion/test/import/PDFImportAdapter.test.js
+
+mkdir -p TEF-Accordion/test/export
+touch TEF-Accordion/test/export/TEFExporter.test.js
+touch TEF-Accordion/test/export/MIDIExporter.test.js
+touch TEF-Accordion/test/export/ABCExporter.test.js
+touch TEF-Accordion/test/export/TXTExporter.test.js
+touch TEF-Accordion/test/export/PDFExporter.test.js
+touch TEF-Accordion/test/export/MusicXMLExporter.test.js
+
+mkdir -p TEF-Accordion/test/bass
+touch TEF-Accordion/test/bass/BassPattern.test.js
+touch TEF-Accordion/test/bass/BassPatternParser.test.js
+touch TEF-Accordion/test/bass/BassGenerator.test.js
+touch TEF-Accordion/test/bass/ChordDictionary.test.js
+``````bash
+mkdir -p TEF-Accordion/test/addFkey
+touch TEF-Accordion/test/addFkey/AddFKeyGenerator.test.js
+touch TEF-Accordion/test/addFkey/AddFKeyPattern.test.js
+touch TEF-Accordion/test/addFkey/AddFKeyPatternParser.test.js
+touch TEF-Accordion/test/addFkey/ChordToNotesResolver.test.js
+
+mkdir -p TEF-Accordion/test/chords
+touch TEF-Accordion/test/chords/Chord.test.js
+touch TEF-Accordion/test/chords/ChordParser.test.js
+touch TEF-Accordion/test/chords/ChordSymbol.test.js
+touch TEF-Accordion/test/chords/ChordQuality.test.js
+touch TEF-Accordion/test/chords/ChordDictionary.test.js
+
+mkdir -p TEF-Accordion/test/editor
+touch TEF-Accordion/test/editor/TablatureEditor.test.js
+touch TEF-Accordion/test/editor/FingeringEditor.test.js
+touch TEF-Accordion/test/editor/ButtonChoiceEditor.test.js
+touch TEF-Accordion/test/editor/ConflictResolver.test.js
+```
+```bash
+mkdir -p TEF-Accordion/test/solver
+touch TEF-Accordion/test/solver/FingeringSolver.test.js
+touch TEF-Accordion/test/solver/FingeringCandidate.test.js
+touch TEF-Accordion/test/solver/FingeringScorer.test.js
+
+mkdir -p TEF-Accordion/test/validation
+touch TEF-Accordion/test/validation/SongValidator.test.js
+touch TEF-Accordion/test/validation/TablatureValidator.test.js
+touch TEF-Accordion/test/validation/AccordionValidator.test.js
+
+mkdir -p TEF-Accordion/test/utils
+touch TEF-Accordion/test/utils/DurationUtils.test.js
+touch TEF-Accordion/test/utils/RhythmUtils.test.js
+touch TEF-Accordion/test/utils/PitchUtils.test.js
+touch TEF-Accordion/test/utils/ValidationUtils.test.js
+touch TEF-Accordion/test/utils/Logger.test.js
+
+mkdir -p TEF-Accordion/test/electron/renderer
+touch TEF-Accordion/test/electron/renderer/App.test.js
+touch TEF-Accordion/test/electron/renderer/Editor.test.js
+touch TEF-Accordion/test/electron/renderer/TablatureView.test.js
+touch TEF-Accordion/test/electron/renderer/TrackView.test.js
+
+mkdir -p TEF-Accordion/test/config
+touch TEF-Accordion/test/config/app.test.js
+touch TEF-Accordion/test/config/accordion.test.js
+touch TEF-Accordion/test/config/tablature.test.js
+touch TEF-Accordion/test/config/shortcuts.test.js
+```
+```bash
+mkdir -p TEF-Accordion/examples
+touch TEF-Accordion/examples/sample.tef.json
+touch TEF-Accordion/examples/sample.abc
+touch TEF-Accordion/examples/sample.mid
+touch TEF-Accordion/examples/sample.txt
+touch TEF-Accordion/examples/sample.pdf
+```
+

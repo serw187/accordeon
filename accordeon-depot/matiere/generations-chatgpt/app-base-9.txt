@@ -1,0 +1,63 @@
+#!/bin/bash
+# parser_tef3.sh - Parser TEF3 complet en Bash
+
+# Fonction utilitaire : lire un champ d'une ligne CSV-like
+get_field() {
+    echo "$1" | cut -d',' -f"$2"
+}
+
+# TEFileMetadata
+parse_file_metadata() {
+    local file="$1"
+    local majorVersion initialBpm toneChorus toneReverb syncopation
+    local hasTextEvents hasChords hasCopyright hasReadingList hasUrl
+
+    majorVersion=$(grep "^FILE_MAJOR_VERSION" "$file" | cut -d'=' -f2)
+    initialBpm=$(grep "^INITIAL_BPM" "$file" | cut -d'=' -f2)
+    toneChorus=$(grep "^TONE_CHORUS" "$file" | cut -d'=' -f2)
+    toneReverb=$(grep "^TONE_REVERB" "$file" | cut -d'=' -f2)
+    syncopation=$(grep "^SYNCOPATION" "$file" | cut -d'=' -f2)
+    hasTextEvents=$(grep "^HAS_TEXT_EVENTS" "$file" | cut -d'=' -f2)
+    hasChords=$(grep "^HAS_CHORDS" "$file" | cut -d'=' -f2)
+    hasCopyright=$(grep "^HAS_COPYRIGHT" "$file" | cut -d'=' -f2)
+    hasReadingList=$(grep "^HAS_READING_LIST" "$file" | cut -d'=' -f2)
+    hasUrl=$(grep "^HAS_URL" "$file" | cut -d'=' -f2)
+
+    echo "File Metadata:"
+    echo "Version: $majorVersion, BPM: $initialBpm, Chorus: $toneChorus, Reverb: $toneReverb"
+    echo "Syncopation: $syncopation, Text: $hasTextEvents, Chords: $hasChords, Copyright: $hasCopyright"
+    echo "ReadingList: $hasReadingList, URL: $hasUrl"
+}
+
+# TESongMetadata
+parse_song_metadata() {
+    local file="$1"
+    local title author comments notes url copyright
+
+    title=$(grep "^TITLE" "$file" | cut -d'=' -f2)
+    author=$(grep "^AUTHOR" "$file" | cut -d'=' -f2)
+    comments=$(grep "^COMMENTS" "$file" | cut -d'=' -f2)
+    notes=$(grep "^NOTES" "$file" | cut -d'=' -f2)
+    url=$(grep "^URL" "$file" | cut -d'=' -f2)
+    copyright=$(grep "^COPYRIGHT" "$file" | cut -d'=' -f2)
+
+    echo "Song Metadata:"
+    echo "Title: $title, Author: $author"
+    echo "Comments: $comments, Notes: $notes"
+    echo "URL: $url, Copyright: $copyright"
+}
+
+# Exemple de fonction main pour lancer le parsing
+parse_tef3() {
+    local file="$1"
+    parse_file_metadata "$file"
+    parse_song_metadata "$file"
+}
+
+# Usage
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $0 <tef3_file>"
+    exit 1
+fi
+
+parse_tef3 "$1"

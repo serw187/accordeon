@@ -1,0 +1,201 @@
+
+
+
+----
+Parfait ! On va créer une **app Electron minimale** qui :
+
+1. Ouvre une fenêtre.
+2. Charge un fichier TEF.
+3. Parse le TEF en JSON.
+4. Affiche les mesures, pistes et notes dans un **canvas simple**.
+
+Voici un exemple complet :
+
+---
+
+### 1️⃣ Structure du projet
+
+```
+tuxguitar-electron/
+├─ main.js          # process principal Electron
+├─ renderer.js      # code frontend
+├─ parserTEF.js     # parser TEF en JS (celui qu'on a)
+├─ index.html       # fenêtre principale
+├─ package.json
+```
+
+---
+
+### 2️⃣ `package.json`
+
+```json
+{
+  "name": "tuxguitar-electron",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^26.2.0"
+  }
+}
+```
+
+---
+
+### 3️⃣ `main.js` (process principal)
+
+```js
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    webPreferences: {
+      preload: path.join(__dirname, 'renderer.js'),
+      nodeIntegration: true,
+      contextIsolation: false
+    }
+  });
+
+  win.loadFile('index.html');
+}
+
+app.whenReady().then(createWindow);
+
+ipcMain.handle('load-tef', async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog({
+    filters: [{ name: 'TEF Files', extensions: ['tef'] }],
+    properties: ['openFile']
+  });
+
+  if (canceled) return null;
+
+  const data = fs.readFileSync(filePaths[0], 'utf-8');
+  return data;
+});
+```
+
+---
+
+### 4️⃣ `index.html`
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>TuxGuitar Electron</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 0; }
+    #canvasContainer { overflow: auto; width: 100%; height: 100vh; }
+    canvas { background: #f8f8f8; }
+    button { position: fixed; top: 10px; left: 10px; z-index: 100; }
+  </style>
+</head>
+<body>
+  <button id="loadBtn">Charger un fichier TEF</button>
+  <div id="canvasContainer">
+    <canvas id="tabCanvas"></canvas>
+  </div>
+
+  <script src="parserTEF.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
+```
+
+---
+
+### 5️⃣ `renderer.js`
+
+```js
+const { ipcRenderer } = require('electron');
+
+const canvas = document.getElementById('tabCanvas');
+const ctx = canvas.getContext('2d');
+
+document.getElementById('loadBtn').addEventListener('click', async () => {
+  const tefData = await ipcRenderer.invoke('load-tef');
+  if (!tefData) return;
+
+  // Parser TEF (fonction parseTEFFromString à définir dans parserTEF.js)
+  const song = parseTEFFromString(tefData);
+
+  drawSong(song);
+});
+
+function drawSong(song) {
+  const trackHeight = 50;
+  const measureWidth = 150;
+
+  const totalTracks = song.tracks.length;
+  const totalMeasures = song.measures.length;
+
+  canvas.width = measureWidth * totalMeasures;
+  canvas.height = trackHeight * totalTracks;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Dessiner les pistes
+  song.tracks.forEach((track, trackIndex) => {
+    const y = trackIndex * trackHeight;
+
+    // Dessiner une ligne pour chaque corde
+    for (let s = 0; s < track.stringCount; s++) {
+      const yPos = y + s * (trackHeight / track.stringCount);
+      ctx.beginPath();
+      ctx.moveTo(0, yPos);
+      ctx.lineTo(canvas.width, yPos);
+      ctx.strokeStyle = '#000';
+      ctx.stroke();
+    }
+
+    // Nom de la piste
+    ctx.fillStyle = '#000';
+    ctx.fillText(track.trackName, 5, y + 12);
+  });
+
+  // Dessiner les notes
+  song.components.forEach(comp => {
+    const x = comp.positionInMeasure * (measureWidth / 16) + comp.measure * measureWidth;
+    const y = comp.string * (trackHeight / 6); // approx
+    ctx.beginPath();
+    ctx.arc(x, y + 20, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = 'red';
+    ctx.fill();
+  });
+}
+```
+
+---
+
+### 6️⃣ `parserTEF.js`
+
+Ici, tu mets le parser TEF que tu as déjà en JS (les classes `TESong`, `TETrack`, `TEComponentBase`, etc.), et tu ajoutes :
+
+```js
+function parseTEFFromString(tefString) {
+  // Transforme le fichier TEF en objet JSON similaire à TESong
+  // Exemple minimal :
+  return new TESong(); 
+}
+```
+
+---
+
+✅ Avec ça, tu as :
+
+* Bouton pour charger un fichier TEF.
+* Affichage simple des pistes et des notes sur un canvas.
+* Base pour étendre le rendu graphique (mesures, accords, paroles…).
+
+---
+
+Si tu veux, je peux te faire **la version complète du parserTEF.js** qui lit réellement les fichiers TEF en binaire et construit l’objet `TESong` pour que ce code Electron affiche correctement les notes.
+
+Veux‑tu que je fasse ça ?

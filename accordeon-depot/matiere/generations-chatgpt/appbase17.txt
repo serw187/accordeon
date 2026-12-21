@@ -1,0 +1,73 @@
+Parfait. Continuons avec la génération des fichiers manquants du parser TEF3 :
+
+```bash
+#!/bin/bash
+# Génération du fichier TELyrics.js
+
+cat << 'EOF' > src/parser/TELyrics.js
+class TELyrics {
+    constructor(trackNumber, fontPreset, yPosition, lyrics) {
+        this.trackNumber = trackNumber;
+        this.fontPreset = fontPreset;
+        this.yPosition = yPosition;
+        this.lyrics = lyrics;
+    }
+}
+
+module.exports = TELyrics;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEMeasure.js
+
+cat << 'EOF' > src/parser/TEMeasure.js
+class TEMeasure {
+    constructor() {
+        this.doNotPrintMetric = false;
+        this.freeBarOne = false;
+        this.freeBarTwo = false;
+        this.pickUpMeasure = false;
+        this.adlibMeasure = false;
+        this.minorKey = false;
+        this.dottedBarLine = false;
+        this.halfBarLine = false;
+        this.keySignature = 0;
+        this.timeSignature = null;
+        this.leftWidthPadding = 0;
+    }
+}
+
+module.exports = TEMeasure;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEFileMetadata.js
+
+cat << 'EOF' > src/parser/TEFileMetadata.js
+class TEFileMetadata {
+    constructor(majorVersion, initialBpm, toneChorus, toneReverb, syncopation, hasTextEvents, hasChords, hasCopyright, hasReadingList, hasUrl) {
+        this.majorVersion = majorVersion;
+        this.initialBpm = initialBpm;
+        this.toneChorus = toneChorus;
+        this.toneReverb = toneReverb;
+        this.syncopation = syncopation;
+        this.hasTextEvents = hasTextEvents;
+        this.hasChords = hasChords;
+        this.hasCopyright = hasCopyright;
+        this.hasReadingList = hasReadingList;
+        this.hasUrl = hasUrl;
+    }
+}
+
+module.exports = TEFileMetadata;
+EOF
+```
+
+Si tu veux, je continue immédiatement avec **TEPosition, TESong, TESongMetadata, TETimeSignature et TETrack**, pour finir le parser.
+
+Veux‑tu que je continue ?
+, 

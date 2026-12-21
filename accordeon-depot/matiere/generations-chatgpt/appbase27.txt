@@ -1,0 +1,152 @@
+Parfait ! On va créer une **version avancée du moteur de rendu tablature pour TEF** qui inclut :
+
+* Plusieurs tracks
+* Scroll automatique horizontal si le morceau dépasse le canvas
+* Couleurs différentes par track
+* Préparation pour intégration **lecture MIDI synchronisée**
+
+Voici le code complet :
+
+```javascript
+// renderer/TEFRendererAdvanced.js
+
+class TEFRendererAdvanced {
+    constructor(canvas, song) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.song = song;
+
+        // Paramètres visuels
+        this.measureWidth = 200;      
+        this.positionWidth = 20;      
+        this.stringHeight = 20;       
+        this.topMargin = 50;          
+        this.leftMargin = 50;         
+        this.fontSize = 16;
+        this.trackColors = ['#FF4136', '#0074D9', '#2ECC40', '#FF851B', '#B10DC9'];
+        this.scrollX = 0;
+
+        this.ctx.font = `${this.fontSize}px monospace`;
+    }
+
+    render() {
+        this.clearCanvas();
+        this.song.tracks.forEach((track, trackIndex) => {
+            this.renderTrack(track, trackIndex);
+        });
+    }
+
+    clearCanvas() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    renderTrack(track, trackIndex) {
+        const stringCount = track.stringCount;
+        const color = this.trackColors[trackIndex % this.trackColors.length];
+
+        // Dessiner lignes de cordes
+        for (let s = 0; s < stringCount; s++) {
+            const y = this.topMargin + trackIndex * (stringCount * this.stringHeight + 30) + s * this.stringHeight;
+            this.ctx.beginPath();
+            this.ctx.moveTo(this.leftMargin - this.scrollX, y);
+            this.ctx.lineTo(this.canvas.width - this.leftMargin, y);
+            this.ctx.strokeStyle = '#000';
+            this.ctx.lineWidth = 1;
+            this.ctx.stroke();
+        }
+
+        // Dessiner mesures et positions
+        this.song.measures.forEach((measure, measureIndex) => {
+            const measureX = this.leftMargin - this.scrollX + measureIndex * this.measureWidth;
+
+            // Ligne verticale pour la mesure
+            this.ctx.beginPath();
+            this.ctx.moveTo(measureX, this.topMargin);
+            this.ctx.lineTo(measureX, this.topMargin + stringCount * this.stringHeight);
+            this.ctx.strokeStyle = '#666';
+            this.ctx.lineWidth = 1;
+            this.ctx.stroke();
+
+            // Parcourir les composants de la mesure
+            if (measure.components) {
+                measure.components.forEach(component => {
+                    if (component.trackIndex !== trackIndex) return;
+                    if (component.type === 'note') {
+                        this.drawNote(component, trackIndex);
+                    }
+                });
+            }
+        });
+    }
+
+    drawNote(component, trackIndex) {
+        const { measure, positionInMeasure, string } = component.position;
+        const fret = component.fret;
+        const x = this.leftMargin - this.scrollX + measure * this.measureWidth + positionInMeasure * this.positionWidth;
+        const y = this.topMargin + trackIndex * (component.trackStringCount * this.stringHeight + 30) + string * this.stringHeight;
+
+        // Cercle pour la note
+        this.ctx.beginPath();
+        this.ctx.arc(x, y, this.stringHeight / 2 - 2, 0, 2 * Math.PI);
+        this.ctx.fillStyle = this.trackColors[trackIndex % this.trackColors.length];
+        this.ctx.fill();
+
+        // Fret number
+        this.ctx.fillStyle = '#fff';
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.fillText(fret.toString(), x, y);
+    }
+
+    // Scroll automatique horizontal
+    scroll(amount) {
+        this.scrollX += amount;
+        if (this.scrollX < 0) this.scrollX = 0;
+        this.render();
+    }
+
+    // Préparer lecture MIDI (méthode vide pour l'instant)
+    playMIDI() {
+        console.log('MIDI playback not implemented yet');
+    }
+}
+
+// Export
+module.exports = TEFRendererAdvanced;
+```
+
+---
+
+### ⚡ Utilisation :
+
+```javascript
+const canvas = document.getElementById('tablatureCanvas');
+const TEFRendererAdvanced = require('./TEFRendererAdvanced');
+
+const renderer = new TEFRendererAdvanced(canvas, song);
+renderer.render();
+
+// Scroll vers la droite
+document.getElementById('scrollRight').addEventListener('click', () => renderer.scroll(50));
+document.getElementById('scrollLeft').addEventListener('click', () => renderer.scroll(-50));
+
+// Préparer lecture MIDI
+document.getElementById('playMIDI').addEventListener('click', () => renderer.playMIDI());
+```
+
+---
+
+### ✅ Fonctionnalités
+
+1. **Multi-tracks avec couleurs différentes**
+2. **Placement exact des notes** par `TEPosition`
+3. **Scroll horizontal automatique**
+4. **Prêt pour intégrer lecture MIDI synchronisée**
+5. **Mesures et cordes tracées pour chaque track**
+6. **Notes avec fret affiché** directement sur le cercle
+
+---
+
+Si tu veux, je peux maintenant générer **la version complète avec lecture MIDI synchronisée** et affichage graphique **totalement interactif**, intégrable dans l’App Electron complète.
+
+Veux‑tu que je fasse ça ?

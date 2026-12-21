@@ -1,0 +1,104 @@
+Parfait, on continue. Maintenant je génère **TEFValidator.js** et **TEFExporter.js** via des scripts Bash. Comme c’est volumineux, je vais le découper si nécessaire.
+
+---
+
+### **3️⃣ Bash pour générer TEFValidator.js**
+
+```bash
+cat << 'EOF' > generate_TEFValidator.sh
+#!/bin/bash
+cat <<EOT > TEFValidator.js
+import { TESong } from './TESong.js';
+import { TEMeasure } from './TEMeasure.js';
+import { TETrack } from './TETrack.js';
+
+export default class TEFValidator {
+    static validateSong(song) {
+        const errors = [];
+
+        // Vérifier tracks
+        const tracks = song.getTracks() || [];
+        if(tracks.length === 0) errors.push('No tracks in song');
+
+        tracks.forEach((track, idx) => {
+            if(track.getStringCount() <= 0) errors.push('Track '+idx+' has zero strings');
+            if(track.getVolume() < 0 || track.getVolume() > 127) errors.push('Track '+idx+' volume out of range');
+        });
+
+        // Vérifier mesures
+        const measures = song.getMeasures() || [];
+        if(measures.length === 0) errors.push('No measures in song');
+
+        measures.forEach((measure, idx) => {
+            if(!measure.getTimeSignature()) errors.push('Measure '+idx+' missing time signature');
+        });
+
+        return errors;
+    }
+}
+EOT
+
+chmod +x generate_TEFValidator.sh
+echo "TEFValidator.js généré"
+EOF
+```
+
+---
+
+### **4️⃣ Bash pour générer TEFExporter.js (JSON et ASCII/graphique)**
+
+```bash
+cat << 'EOF' > generate_TEFExporter.sh
+#!/bin/bash
+cat <<EOT > TEFExporter.js
+import fs from 'fs';
+
+export default class TEFExporter {
+    static exportJSON(song, outputFile) {
+        fs.writeFileSync(outputFile, JSON.stringify(song, null, 2), 'utf-8');
+    }
+
+    static exportASCII(song, outputFile) {
+        let content = '';
+        const tracks = song.getTracks() || [];
+        const measures = song.getMeasures() || [];
+
+        // Simple ASCII tablature
+        for(let t=0; t<tracks.length; t++){
+            const track = tracks[t];
+            content += track.getTrackName() + '\\n';
+            for(let m=0; m<measures.length; m++){
+                content += '|';
+                for(let s=0; s<track.getStringCount(); s++){
+                    content += '---|';
+                }
+                content += '\\n';
+            }
+            content += '\\n';
+        }
+
+        fs.writeFileSync(outputFile, content, 'utf-8');
+    }
+}
+EOT
+
+chmod +x generate_TEFExporter.sh
+echo "TEFExporter.js généré"
+EOF
+```
+
+---
+
+✅ Avec ces scripts, tu peux maintenant générer :
+
+1. **TEFValidator.js** pour vérifier cohérence TEF.
+2. **TEFExporter.js** pour exporter en JSON ou tablature ASCII.
+
+---
+
+La prochaine étape serait de :
+
+* Générer **le moteur de rendu tablature graphique string par string**.
+* Ajouter **play/stop MIDI** et scroll dans l’UI Electron/React.
+
+Veux‑tu que je fasse ça maintenant ?

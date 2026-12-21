@@ -1,0 +1,97 @@
+#!/bin/bash
+# parser_tef3_part3.sh - Composants TEF3
+
+parse_components() {
+    local file="$1"
+
+    # Notes
+    echo "Parsing Notes..."
+    grep "^NOTE_" "$file" | while read -r line; do
+        local noteId=$(echo "$line" | cut -d'_' -f2 | cut -d'=' -f1)
+        local measure=$(grep "^NOTE_${noteId}_MEASURE" "$file" | cut -d'=' -f2)
+        local position=$(grep "^NOTE_${noteId}_POSITION" "$file" | cut -d'=' -f2)
+        local string=$(grep "^NOTE_${noteId}_STRING" "$file" | cut -d'=' -f2)
+        local fret=$(grep "^NOTE_${noteId}_FRET" "$file" | cut -d'=' -f2)
+        local duration=$(grep "^NOTE_${noteId}_DURATION" "$file" | cut -d'=' -f2)
+        echo "Note $noteId: Measure $measure, Pos $position, String $string, Fret $fret, Duration $duration"
+    done
+
+    # Chords
+    echo "Parsing Chords..."
+    grep "^CHORD_" "$file" | while read -r line; do
+        local chordId=$(echo "$line" | cut -d'_' -f2 | cut -d'=' -f1)
+        local name=$(grep "^CHORD_${chordId}_NAME" "$file" | cut -d'=' -f2)
+        local measure=$(grep "^CHORD_${chordId}_MEASURE" "$file" | cut -d'=' -f2)
+        local position=$(grep "^CHORD_${chordId}_POSITION" "$file" | cut -d'=' -f2)
+        echo "Chord $chordId: $name at Measure $measure, Pos $position"
+    done
+
+    # Symbols
+    echo "Parsing Symbols..."
+    grep "^SYMBOL_" "$file" | while read -r line; do
+        local symbolId=$(echo "$line" | cut -d'_' -f2 | cut -d'=' -f1)
+        local type=$(grep "^SYMBOL_${symbolId}_TYPE" "$file" | cut -d'=' -f2)
+        local measure=$(grep "^SYMBOL_${symbolId}_MEASURE" "$file" | cut -d'=' -f2)
+        local position=$(grep "^SYMBOL_${symbolId}_POSITION" "$file" | cut -d'=' -f2)
+        echo "Symbol $symbolId: Type $type at Measure $measure, Pos $position"
+    done
+
+    # Text Events
+    echo "Parsing Text Events..."
+    grep "^TEXT_EVENT_" "$file" | while read -r line; do
+        local eventId=$(echo "$line" | cut -d'_' -f3 | cut -d'=' -f1)
+        local text=$(grep "^TEXT_EVENT_${eventId}_TEXT" "$file" | cut -d'=' -f2)
+        local measure=$(grep "^TEXT_EVENT_${eventId}_MEASURE" "$file" | cut -d'=' -f2)
+        local position=$(grep "^TEXT_EVENT_${eventId}_POSITION" "$file" | cut -d'=' -f2)
+        echo "Text Event $eventId: '$text' at Measure $measure, Pos $position"
+    done
+
+    # Voice Changes
+    echo "Parsing Voice Changes..."
+    grep "^VOICE_" "$file" | while read -r line; do
+        local voiceId=$(echo "$line" | cut -d'_' -f2 | cut -d'=' -f1)
+        local midi=$(grep "^VOICE_${voiceId}_MIDI" "$file" | cut -d'=' -f2)
+        local measure=$(grep "^VOICE_${voiceId}_MEASURE" "$file" | cut -d'=' -f2)
+        local position=$(grep "^VOICE_${voiceId}_POSITION" "$file" | cut -d'=' -f2)
+        echo "Voice $voiceId: MIDI $midi at Measure $measure, Pos $position"
+    done
+
+    # Syncopation
+    echo "Parsing Syncopation..."
+    grep "^SYNCOPATION_" "$file" | while read -r line; do
+        local syncId=$(echo "$line" | cut -d'_' -f2 | cut -d'=' -f1)
+        local type=$(grep "^SYNCOPATION_${syncId}_TYPE" "$file" | cut -d'=' -f2)
+        local measure=$(grep "^SYNCOPATION_${syncId}_MEASURE" "$file" | cut -d'=' -f2)
+        local position=$(grep "^SYNCOPATION_${syncId}_POSITION" "$file" | cut -d'=' -f2)
+        echo "Syncopation $syncId: Type $type at Measure $measure, Pos $position"
+    done
+
+    # Tempo Changes
+    echo "Parsing Tempo Changes..."
+    grep "^TEMPO_" "$file" | while read -r line; do
+        local tempoId=$(echo "$line" | cut -d'_' -f2 | cut -d'=' -f1)
+        local bpm=$(grep "^TEMPO_${tempoId}_BPM" "$file" | cut -d'=' -f2)
+        local rall=$(grep "^TEMPO_${tempoId}_RALL" "$file" | cut -d'=' -f2)
+        local measure=$(grep "^TEMPO_${tempoId}_MEASURE" "$file" | cut -d'=' -f2)
+        local position=$(grep "^TEMPO_${tempoId}_POSITION" "$file" | cut -d'=' -f2)
+        echo "Tempo Change $tempoId: $bpm BPM, Rall $rall at Measure $measure, Pos $position"
+    done
+
+    # Lyrics
+    echo "Parsing Lyrics..."
+    grep "^LYRICS_" "$file" | while read -r line; do
+        local lyricsId=$(echo "$line" | cut -d'_' -f2 | cut -d'=' -f1)
+        local text=$(grep "^LYRICS_${lyricsId}_TEXT" "$file" | cut -d'=' -f2)
+        local track=$(grep "^LYRICS_${lyricsId}_TRACK" "$file" | cut -d'=' -f2)
+        local yPos=$(grep "^LYRICS_${lyricsId}_YPOS" "$file" | cut -d'=' -f2)
+        echo "Lyrics $lyricsId: '$text' Track $track, YPos $yPos"
+    done
+}
+
+# Usage
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $0 <tef3_file>"
+    exit 1
+fi
+
+parse_components "$1"

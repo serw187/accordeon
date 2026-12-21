@@ -1,0 +1,184 @@
+#!/bin/bash
+
+# Nom du fichier JS à générer
+OUTPUT_FILE="tefParser.js"
+
+# Efface le fichier s'il existe
+> $OUTPUT_FILE
+
+# Commence à écrire le parser
+cat << 'EOF' >> $OUTPUT_FILE
+// ===============================
+// TEF Parser JS - Generated
+// ===============================
+
+export class TEPosition {
+    constructor(measure, positionInMeasure, string, trackIndex) {
+        this.measure = measure;
+        this.positionInMeasure = positionInMeasure;
+        this.string = string;
+        this.trackIndex = trackIndex;
+    }
+}
+
+export class TEMeasure {
+    constructor() {
+        this.doNotPrintMetric = false;
+        this.freeBarOne = false;
+        this.freeBarTwo = false;
+        this.pickUpMeasure = false;
+        this.adlibMeasure = false;
+        this.minorKey = false;
+        this.dottedBarLine = false;
+        this.halfBarLine = false;
+        this.keySignature = 0;
+        this.timeSignature = null;
+        this.leftWidthPadding = 0;
+    }
+}
+
+export class TETimeSignature {
+    constructor(numerator, denominator) {
+        this.numerator = numerator;
+        this.denominator = denominator;
+    }
+}
+
+export class TETrack {
+    constructor(options) {
+        this.stringCount = options.stringCount;
+        this.midiInstrument = options.midiInstrument;
+        this.transposition = options.transposition;
+        this.capo = options.capo;
+        this.middleCoffset = options.middleCoffset;
+        this.clef = options.clef;
+        this.isGrandStaff = options.isGrandStaff;
+        this.isSquareBracket = options.isSquareBracket;
+        this.pan = options.pan;
+        this.volume = options.volume;
+        this.isDoubleStrings = options.isDoubleStrings;
+        this.isLetRing = options.isLetRing;
+        this.isPedalSteelGuitar = options.isPedalSteelGuitar;
+        this.isMultipleAudioChannels = options.isMultipleAudioChannels;
+        this.isRhythmTrack = options.isRhythmTrack;
+        this.tuning = options.tuning;
+        this.trackName = options.trackName;
+    }
+}
+
+// Base class for TE Components
+export class TEComponentBase {
+    constructor(position) {
+        this.position = position;
+    }
+
+    getSortOrder() {
+        return 0;
+    }
+}
+
+export class TEComponentSymbol extends TEComponentBase {
+    constructor(position, symbol, yPosition, xPosition, anchorPosition) {
+        super(position);
+        this.symbol = symbol;
+        this.yPosition = yPosition;
+        this.xPosition = xPosition;
+        this.anchorPosition = anchorPosition;
+    }
+    getSortOrder() { return 80; }
+}
+
+export class TEComponentSyncopation extends TEComponentBase {
+    constructor(position, syncopationType) {
+        super(position);
+        this.syncopationType = syncopationType;
+    }
+    getSortOrder() { return 70; }
+}
+
+export class TEComponentTempoChange extends TEComponentBase {
+    constructor(position, bpm, rallentandoDuration) {
+        super(position);
+        this.bpm = bpm;
+        this.rallentandoDuration = rallentandoDuration;
+    }
+    getSortOrder() { return 40; }
+}
+
+export class TEComponentTextEvent extends TEComponentBase {
+    constructor(position, textIndex, yPosition, xPosition, fontPreset, isCentered, borderType, anchorPosition) {
+        super(position);
+        this.textIndex = textIndex;
+        this.yPosition = yPosition;
+        this.xPosition = xPosition;
+        this.fontPreset = fontPreset;
+        this.isCentered = isCentered;
+        this.borderType = borderType;
+        this.anchorPosition = anchorPosition;
+    }
+    getSortOrder() { return 60; }
+}
+
+export class TEComponentVoiceChange extends TEComponentBase {
+    constructor(position, midiPatch, bankMSB, bankLSB) {
+        super(position);
+        this.midiPatch = midiPatch;
+        this.bankMSB = bankMSB;
+        this.bankLSB = bankLSB;
+    }
+    getSortOrder() { return 50; }
+}
+
+export class TELyrics {
+    constructor(trackNumber, fontPreset, yPosition, lyrics) {
+        this.trackNumber = trackNumber;
+        this.fontPreset = fontPreset;
+        this.yPosition = yPosition;
+        this.lyrics = lyrics;
+    }
+}
+
+export class TESongMetadata {
+    constructor(songTitle, authorName, comments, notes, url, copyright, lyrics, textEvents) {
+        this.songTitle = songTitle;
+        this.authorName = authorName;
+        this.comments = comments;
+        this.notes = notes;
+        this.url = url;
+        this.copyright = copyright;
+        this.lyrics = lyrics;
+        this.textEvents = textEvents;
+    }
+}
+
+export class TEFileMetadata {
+    constructor(majorVersion, initialBpm, toneChorus, toneReverb, syncopation, hasTextEvents, hasChords, hasCopyright, hasReadingList, hasUrl) {
+        this.majorVersion = majorVersion;
+        this.initialBpm = initialBpm;
+        this.toneChorus = toneChorus;
+        this.toneReverb = toneReverb;
+        this.syncopation = syncopation;
+        this.hasTextEvents = hasTextEvents;
+        this.hasChords = hasChords;
+        this.hasCopyright = hasCopyright;
+        this.hasReadingList = hasReadingList;
+        this.hasUrl = hasUrl;
+    }
+}
+
+export class TESong {
+    constructor() {
+        this.fileMetadata = null;
+        this.songMetadata = null;
+        this.chordDefinitions = [];
+        this.measures = [];
+        this.tracks = [];
+        this.totalStringCount = 0;
+        this.printMetadata = null;
+        this.readingListEntries = [];
+        this.components = [];
+    }
+}
+EOF
+
+echo "Parser TEF complet généré dans $OUTPUT_FILE"

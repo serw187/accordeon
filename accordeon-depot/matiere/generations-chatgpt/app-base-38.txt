@@ -1,0 +1,103 @@
+Parfait ! On va commencer par **générer le parser ABC**. Je vais te créer un script Bash (`ABCParser.sh`) qui va générer le fichier `ABCParser.js` complet. Comme c’est volumineux, je vais découper en plusieurs réponses si nécessaire.
+
+---
+
+### 1️⃣ Script Bash pour générer le parser ABC
+
+```bash
+#!/bin/bash
+# ABCParser.sh
+# Génère le fichier ABCParser.js pour lire les fichiers ABC et convertir en TESong
+
+OUTPUT_FILE="ABCParser.js"
+
+cat > $OUTPUT_FILE << 'EOF'
+const fs = require('fs');
+const { TESong } = require('./TESong');
+const { TEMeasure } = require('./TEMeasure');
+const { TETrack } = require('./TETrack');
+const { TEPosition } = require('./TEPosition');
+const { TESongMetadata } = require('./TESongMetadata');
+
+/**
+ * Parse un fichier ABC et retourne un objet TESong
+ * @param {string} filePath - Chemin du fichier ABC
+ * @returns {TESong}
+ */
+function parseABC(filePath) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    const lines = content.split(/\r?\n/);
+
+    const song = new TESong();
+    let currentMeasure = null;
+    let currentTrack = null;
+    let measureNumber = 0;
+
+    // Initialisation d'une piste par défaut
+    currentTrack = new TETrack(6, 0, null, 0, null, null, false, false, 0, 100, false, false, false, false, false, null, "Track 1");
+    song.setTracks([currentTrack]);
+
+    // Parcours du fichier ligne par ligne
+    lines.forEach(line => {
+        line = line.trim();
+        if (line.startsWith("T:")) {
+            const title = line.substring(2).trim();
+            const metadata = new TESongMetadata(title, "", "", "", "", "", [], []);
+            song.setSongMetadata(metadata);
+        } else if (line.startsWith("M:")) {
+            // Time signature
+            const ts = line.substring(2).trim();
+            const [numerator, denominator] = ts.split("/").map(Number);
+            if (currentMeasure) song.getMeasures().push(currentMeasure);
+            currentMeasure = new TEMeasure(measureNumber++, new TETimeSignature(numerator, denominator), []);
+        } else if (/^[A-Ga-gz]/.test(line)) {
+            // Notes / Rest
+            if (!currentMeasure) currentMeasure = new TEMeasure(measureNumber++, new TETimeSignature(4,4), []);
+            const notes = parseABCNotes(line, currentMeasure);
+            notes.forEach(note => currentMeasure.addNote(note));
+        }
+    });
+
+    if (currentMeasure) song.getMeasures().push(currentMeasure);
+
+    return song;
+}
+
+/**
+ * Parse une ligne de notes ABC et retourne un tableau de TEPosition
+ */
+function parseABCNotes(line, measure) {
+    const positions = [];
+    let positionIndex = 0;
+    for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        if (/[A-Ga-g]/.test(char)) {
+            const stringNum = 0; // Pour l'instant map toutes sur la string 0
+            positions.push(new TEPosition(measure.getNumber(), positionIndex++, stringNum, 0));
+        } else if (char === 'z') {
+            positionIndex++;
+        }
+    }
+    return positions;
+}
+
+module.exports = { parseABC };
+EOF
+
+echo "ABCParser.js généré avec succès !"
+```
+
+---
+
+Ce script Bash va créer **ABCParser.js** avec :
+
+* Lecture d’un fichier `.abc`
+* Création d’un objet `TESong`
+* Conversion de headers (titre) et mesures
+* Conversion de notes/rests en `TEPosition`
+
+---
+
+Je peux maintenant générer le **script Bash pour les tests unitaires** (`test_ABCParser.sh`) avec Node + Jest, dans la réponse suivante.
+
+Veux‑tu que je continue ?

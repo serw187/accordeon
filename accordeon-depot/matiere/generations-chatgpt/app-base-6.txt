@@ -1,0 +1,118 @@
+
+
+
+----
+#!/bin/bash
+
+# Dossier utils pour parser
+mkdir -p tef-electron-app/utils
+
+# TEPosition.js
+cat > tef-electron-app/utils/TEPosition.js <<'EOL'
+class TEPosition {
+    constructor(measure, positionInMeasure, string, trackIndex) {
+        this.measure = measure;
+        this.positionInMeasure = positionInMeasure;
+        this.string = string;
+        this.trackIndex = trackIndex;
+    }
+
+    static createPositionFromLocation(song, location) {
+        const maxPositionsInFourFour = 16;
+        const valuePerString = 8;
+        const valuePerPositionPerString = 32;
+        const valuePerPosition = valuePerPositionPerString * song.totalStringCount;
+        const totalMeasures = song.measures.length;
+
+        let measureOfComponent = 0;
+        let positionOfComponentInMeasure = 0;
+        let stringOfComponentInMeasure = 0;
+
+        for(let i=0;i<totalMeasures;i++){
+            const currentMeasure = song.measures[i];
+            const timeSignature = currentMeasure.timeSignature;
+            const timeSignatureRatio = timeSignature.numerator / timeSignature.denominator;
+            const maxPositionsInMeasure = Math.floor(maxPositionsInFourFour * timeSignatureRatio);
+            const valueForWholeMeasure = valuePerPosition * maxPositionsInMeasure;
+
+            if((location - valueForWholeMeasure) <= 0){
+                positionOfComponentInMeasure = Math.floor(location / valuePerPosition);
+                location = location % valuePerPosition;
+                stringOfComponentInMeasure = Math.floor(location / valuePerString);
+                break;
+            } else {
+                location -= valueForWholeMeasure;
+                measureOfComponent++;
+            }
+        }
+
+        let trackIndex = 0;
+        for(let i=0;i<song.tracks.length;i++){
+            const track = song.tracks[i];
+            if((stringOfComponentInMeasure - track.stringCount) < 0){
+                trackIndex = i;
+                break;
+            }
+            stringOfComponentInMeasure -= track.stringCount;
+        }
+
+        return new TEPosition(measureOfComponent, positionOfComponentInMeasure, stringOfComponentInMeasure, trackIndex);
+    }
+}
+
+module.exports = TEPosition;
+EOL
+
+# TEMeasure.js
+cat > tef-electron-app/utils/TEMeasure.js <<'EOL'
+class TEMeasure {
+    constructor(options = {}) {
+        this.doNotPrintMetric = options.doNotPrintMetric || false;
+        this.freeBarOne = options.freeBarOne || false;
+        this.freeBarTwo = options.freeBarTwo || false;
+        this.pickupMeasure = options.pickupMeasure || false;
+        this.adlibMeasure = options.adlibMeasure || false;
+        this.minorKey = options.minorKey || false;
+        this.dottedBarLine = options.dottedBarLine || false;
+        this.halfBarLine = options.halfBarLine || false;
+        this.keySignature = options.keySignature || 0;
+        this.timeSignature = options.timeSignature || { numerator: 4, denominator: 4 };
+        this.leftWidthPadding = options.leftWidthPadding || 0;
+    }
+}
+
+module.exports = TEMeasure;
+EOL
+
+# TETrack.js
+cat > tef-electron-app/utils/TETrack.js <<'EOL'
+class TETrack {
+    constructor(options = {}) {
+        this.stringCount = options.stringCount || 6;
+        this.midiInstrument = options.midiInstrument || 0;
+        this.transposition = options.transposition || 0;
+        this.capo = options.capo || 0;
+        this.middleCoffset = options.middleCoffset || 12;
+        this.clef = options.clef || 1;
+        this.isGrandStaff = options.isGrandStaff || false;
+        this.isSquareBracket = options.isSquareBracket || false;
+        this.pan = options.pan || 64;
+        this.volume = options.volume || 100;
+        this.isDoubleStrings = options.isDoubleStrings || false;
+        this.isLetRing = options.isLetRing || false;
+        this.isPedalSteelGuitar = options.isPedalSteelGuitar || false;
+        this.isMultipleAudioChannels = options.isMultipleAudioChannels || false;
+        this.isRhythmTrack = options.isRhythmTrack || false;
+        this.tuning = options.tuning || [];
+        this.trackName = options.trackName || "Track";
+    }
+
+    getIsPercussion() {
+        return this.midiInstrument === 96;
+    }
+}
+
+module.exports = TETrack;
+EOL
+
+echo "Modules de base TEPosition, TEMeasure et TETrack créés."

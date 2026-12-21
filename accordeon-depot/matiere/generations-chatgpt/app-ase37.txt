@@ -1,0 +1,183 @@
+Parfait, on continue.
+Maintenant, on génère l’**UI complète Electron + React** qui intègre :
+
+* `TEFParser` pour charger le fichier TEF
+* `TabRenderer` pour afficher la tablature string par string
+* `MidiPlayer` pour jouer la chanson
+
+On va le faire via **scripts Bash** qui créent les fichiers nécessaires.
+
+---
+
+### **7️⃣ Bash pour générer main.js (Electron main process)**
+
+```bash
+cat << 'EOF' > generate_main.sh
+#!/bin/bash
+cat <<EOT > main.js
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const path = require('path');
+
+function createWindow() {
+    const win = new BrowserWindow({
+        width: 1200,
+        height: 800,
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
+            nodeIntegration: true,
+            contextIsolation: false
+        }
+    });
+
+    win.loadFile('index.html');
+}
+
+app.whenReady().then(() => {
+    createWindow();
+
+    app.on('activate', () => {
+        if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+});
+
+app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+});
+
+// Open TEF file
+ipcMain.handle('open-tef', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+        filters: [{ name: 'TEF Files', extensions: ['json'] }],
+        properties: ['openFile']
+    });
+    if (canceled) return null;
+    return filePaths[0];
+});
+EOT
+
+chmod +x generate_main.sh
+echo "main.js généré"
+EOF
+```
+
+---
+
+### **8️⃣ Bash pour générer preload.js**
+
+```bash
+cat << 'EOF' > generate_preload.sh
+#!/bin/bash
+cat <<EOT > preload.js
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('electronAPI', {
+    openTEF: () => ipcRenderer.invoke('open-tef')
+});
+EOT
+
+chmod +x generate_preload.sh
+echo "preload.js généré"
+EOF
+```
+
+---
+
+### **9️⃣ Bash pour générer index.html + React entry**
+
+```bash
+cat << 'EOF' > generate_UI.sh
+#!/bin/bash
+cat <<EOT > index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TuxGuitar TEF Viewer</title>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="renderer.js"></script>
+</body>
+</html>
+EOT
+chmod +x generate_UI.sh
+echo "index.html généré"
+EOF
+```
+
+---
+
+### **10️⃣ Bash pour générer renderer.js (React UI)**
+
+```bash
+cat << 'EOF' > generate_renderer.sh
+#!/bin/bash
+cat <<EOT > renderer.js
+import React, { useEffect, useState, useRef } from 'react';
+import ReactDOM from 'react-dom';
+import TabRenderer from './TabRenderer.js';
+import MidiPlayer from './MidiPlayer.js';
+import { TESong } from './TESong.js';
+import { TEFParser } from './TEFParser.js';
+
+function App() {
+    const [song, setSong] = useState(null);
+    const canvasRef = useRef(null);
+    const [midiPlayer, setMidiPlayer] = useState(null);
+
+    const loadTEF = async () => {
+        const filePath = await window.electronAPI.openTEF();
+        if(!filePath) return;
+        const parser = new TEFParser();
+        const loadedSong = await parser.load(filePath);
+        setSong(loadedSong);
+        const player = new MidiPlayer(loadedSong);
+        await player.load();
+        setMidiPlayer(player);
+        const renderer = new TabRenderer(canvasRef.current.id, loadedSong);
+        renderer.render();
+    }
+
+    const playMidi = () => {
+        if(midiPlayer) midiPlayer.play();
+    }
+
+    const stopMidi = () => {
+        if(midiPlayer) midiPlayer.stop();
+    }
+
+    return (
+        <div>
+            <h1>TuxGuitar TEF Viewer</h1>
+            <button onClick={loadTEF}>Charger TEF</button>
+            <button onClick={playMidi}>Play MIDI</button>
+            <button onClick={stopMidi}>Stop MIDI</button>
+            <canvas id="tabCanvas" ref={canvasRef} width="1000" height="600"></canvas>
+        </div>
+    )
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+EOT
+
+chmod +x generate_renderer.sh
+echo "renderer.js généré"
+EOF
+```
+
+---
+
+✅ Avec ces scripts Bash, tu as maintenant **l’UI Electron + React** prête à :
+
+* Charger un fichier TEF via `TEFParser`
+* Afficher la tablature string par string avec `TabRenderer`
+* Jouer la chanson avec `MidiPlayer`
+
+---
+
+La prochaine étape consiste à :
+
+1. **Compléter le parser TEF pour supporter tous les composants binaire + validations**.
+2. **Créer les tests unitaires** pour chaque composant du parser (`TEPosition`, `TEMeasure`, etc.) via Jest ou Mocha.
+
+Veux‑tu que je commence cette partie maintenant ?

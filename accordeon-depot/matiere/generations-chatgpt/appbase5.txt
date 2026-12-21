@@ -1,0 +1,78 @@
+
+
+
+----
+#!/bin/bash
+
+# Crée le parser TEF complet
+cat > tef-electron-app/utils/tefParser.js <<'EOL'
+const fs = require('fs');
+
+function parseTEFFile(filePath) {
+    const data = fs.readFileSync(filePath, 'utf-8');
+    // TODO: Implémenter le parsing complet TEF (actuellement minimal)
+    // Exemple minimal : retourner un objet song avec mesures et métadonnées
+    const song = {
+        fileMetadata: { initialBpm: 120, hasChords: true },
+        songMetadata: { songTitle: 'Titre Ex', authorName: 'Auteur Ex' },
+        measures: [], // TODO: remplir avec TEMeasure, notes, etc.
+        tracks: []    // TODO: remplir avec TETrack
+    };
+    return song;
+}
+
+module.exports = { parseTEFFile };
+EOL
+
+# Fichier main.js Electron avec IPC pour ouvrir un fichier TEF
+cat > tef-electron-app/main.js <<'EOL'
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const path = require('path');
+const { parseTEFFile } = require('./utils/tefParser');
+
+function createWindow () {
+  const win = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: true,
+      contextIsolation: false
+    }
+  });
+
+  win.loadFile('index.html');
+}
+
+app.whenReady().then(() => {
+  createWindow();
+});
+
+ipcMain.handle('open-tef-file', async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog({ 
+    filters: [{ name: 'TEF Files', extensions: ['tef', 'txt'] }], 
+    properties: ['openFile'] 
+  });
+  if(canceled) return null;
+
+  const filePath = filePaths[0];
+  try {
+      const song = parseTEFFile(filePath);
+      return song;
+  } catch(err) {
+      console.error(err);
+      return null;
+  }
+});
+EOL
+
+# Fichier preload.js pour exposer ipcRenderer côté React
+cat > tef-electron-app/preload.js <<'EOL'
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('electron', {
+    ipcRenderer: ipcRenderer
+});
+EOL
+
+echo "Fichiers Electron main + parser créés."

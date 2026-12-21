@@ -1,0 +1,101 @@
+#!/bin/bash
+
+# Script de setup pour créer l'app Electron avec parser TEF
+# Usage: bash setup.sh
+
+APP_NAME="TuxGuitarTEFViewer"
+
+# Créer le dossier du projet
+mkdir -p $APP_NAME
+cd $APP_NAME || exit 1
+
+# Initialiser npm
+npm init -y
+
+# Installer Electron et autres dépendances
+npm install electron@latest --save-dev
+npm install react react-dom
+npm install @electron/remote
+
+# Créer structure de dossiers
+mkdir -p src parser assets
+
+# Créer fichiers principaux
+cat <<EOL > package.json
+{
+  "name": "$APP_NAME",
+  "version": "1.0.0",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^latest"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@electron/remote": "^latest"
+  }
+}
+EOL
+
+# Créer le main.js de base
+cat <<EOL > src/main.js
+const { app, BrowserWindow } = require('electron');
+const path = require('path');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false,
+      enableRemoteModule: true
+    }
+  });
+  win.loadFile('src/index.html');
+}
+
+app.whenReady().then(() => {
+  createWindow();
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
+EOL
+
+# Créer index.html de base
+cat <<EOL > src/index.html
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>TuxGuitar TEF Viewer</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
+EOL
+
+# Créer renderer.js de base
+cat <<EOL > src/renderer.js
+const React = require('react');
+const ReactDOM = require('react-dom');
+
+function App() {
+    return React.createElement('div', null, 'TuxGuitar TEF Viewer');
+}
+
+ReactDOM.render(React.createElement(App), document.getElementById('root'));
+EOL
+
+
+echo "Setup initial terminé. Le projet Electron est prêt."

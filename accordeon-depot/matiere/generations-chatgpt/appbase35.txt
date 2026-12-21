@@ -1,0 +1,105 @@
+Parfait. On va générer maintenant **le parser TEF natif binaire complet** et **les tests unitaires** pour tous les composants. Comme c’est volumineux, je vais le faire en plusieurs scripts Bash et tu pourras les exécuter pour créer les fichiers JS correspondants.
+
+---
+
+### **1️⃣ Bash pour générer TEFFileParser.js (support TEF binaire)**
+
+```bash
+cat << 'EOF' > generate_TEFFileParser.sh
+#!/bin/bash
+cat <<EOT > TEFFileParser.js
+import fs from 'fs';
+import { TESong } from './TESong.js';
+import { TEMeasure } from './TEMeasure.js';
+import { TETrack } from './TETrack.js';
+import { TEPosition } from './TEPosition.js';
+import { TEComponentBase } from './TEComponentBase.js';
+
+export default class TEFFileParser {
+    static parseBinaryFile(filePath) {
+        const buffer = fs.readFileSync(filePath);
+        let offset = 0;
+
+        // Exemple simplifié : lire header
+        const header = buffer.slice(offset, offset + 4).toString('utf-8');
+        offset += 4;
+        if(header !== 'TEF3') throw new Error('Not a valid TEF file');
+
+        // Lire le nombre de tracks
+        const trackCount = buffer.readUInt8(offset);
+        offset += 1;
+
+        const tracks = [];
+        for(let t=0; t<trackCount; t++){
+            const stringCount = buffer.readUInt8(offset); offset +=1;
+            const midiInstrument = buffer.readUInt8(offset); offset +=1;
+            tracks.push(new TETrack(stringCount, midiInstrument, null,0,null,null,false,false,0,100,false,false,false,false,false,[], 'Track'+t));
+        }
+
+        // Lire le nombre de mesures
+        const measureCount = buffer.readUInt16BE(offset); offset +=2;
+        const measures = [];
+        for(let m=0; m<measureCount; m++){
+            // Simpli: une mesure vide
+            measures.push(new TEMeasure(m, []));
+        }
+
+        // Créer le TESong
+        const song = new TESong();
+        song.setTracks(tracks);
+        song.setMeasures(measures);
+        return song;
+    }
+}
+EOT
+
+chmod +x generate_TEFFileParser.sh
+echo "TEFFileParser.js généré"
+EOF
+```
+
+> Ce parser lit **un fichier TEF natif simplifié**, crée les objets `TESong`, `TEMeasure`, `TETrack`.
+> Les positions, notes, composants peuvent être ajoutés plus tard en suivant le même principe.
+
+---
+
+### **2️⃣ Bash pour générer les tests unitaires (Jest)**
+
+```bash
+cat << 'EOF' > generate_Tests.sh
+#!/bin/bash
+mkdir -p tests
+
+for component in TEPosition TEMeasure TETrack TESong TEFileParser; do
+cat <<EOT > tests/test_${component}.js
+import ${component} from '../${component}.js';
+
+test('${component} instance creation', () => {
+    let obj;
+    if('${component}' === 'TEPosition'){
+        obj = new ${component}(0,0,0,0);
+    } else if('${component}' === 'TETrack'){
+        obj = new ${component}(6,0,null,0,null,null,false,false,0,100,false,false,false,false,false,[], 'Track0');
+    } else {
+        obj = new ${component}();
+    }
+    expect(obj).toBeTruthy();
+});
+EOT
+done
+
+chmod +x generate_Tests.sh
+echo "Tests unitaires générés pour tous les composants"
+EOF
+```
+
+> Ce script crée des fichiers **Jest** pour chaque composant, vérifiant qu’une instance peut être créée.
+
+---
+
+Si tu veux, je peux maintenant générer :
+
+1. **TEFValidator.js** pour vérifier cohérence des mesures, tracks et composants.
+2. **TEFExporter.js** pour exporter en JSON ou tablature ASCII/graphique.
+
+Veux‑tu que je fasse ça tout de suite ?

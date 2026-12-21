@@ -1,0 +1,193 @@
+Parfait ! 🎵 Voici un **schéma d’architecture modulaire** pour intégrer la lecture audio dans TEF-Accordion, tout en restant compatible avec React/Electron et ton workflow actuel.
+
+---
+
+## **1️⃣ Modules principaux pour la lecture audio**
+
+```
+src/audio/
+  AudioEngine.js          # Moteur principal de lecture
+  MidiPlayer.js           # Lecture des fichiers/conversions MIDI
+  SoundfontPlayer.js      # Lecture via SoundFont / échantillons
+  PlaybackController.js   # Gestion play / pause / stop / tempo / boucle
+  NoteScheduler.js        # Planification précise des notes et polyphonie
+```
+
+---
+
+### **2️⃣ AudioEngine.js**
+
+* Interface principale exposée aux composants React.
+
+* Méthodes clés :
+
+  ```js
+  playSong(song: TESong)       # Lire une TESong complète
+  pause()                      # Mettre en pause
+  stop()                       # Arrêter et remettre au début
+  seek(time: number)           # Aller à un point précis
+  setTempo(tempo: number)      # Modifier le tempo
+  setInstrument(instrument: Instrument) # Permet multi-instrument
+  ```
+
+* Internement, il choisit la source audio : MIDI ou Soundfont.
+
+---
+
+### **3️⃣ MidiPlayer.js**
+
+* Convertit TESong → séquence MIDI.
+* Utilise `@tonejs/midi` pour jouer via WebAudio.
+* Synchronisation temps réel avec UI :
+
+  * Événements « noteOn / noteOff » déclenchent surbrillance dans la tablature.
+
+---
+
+### **4️⃣ SoundfontPlayer.js**
+
+* Joue chaque note via un Soundfont spécifique (accordéon ou piano).
+* Gestion polyphonique : plusieurs notes simultanées.
+* Compatible avec ton `FingeringSolver` → chaque bouton / soufflet peut être rendu sonore.
+
+---
+
+### **5️⃣ PlaybackController.js**
+
+* Gestion de l’état global : play, pause, stop, loop, tempo.
+* Expose un **Observable / EventEmitter** pour synchroniser :
+
+  * `TablatureView.js`
+  * `TrackView.js`
+  * `FingeringEditor.js`
+
+Exemple pseudo-code :
+
+```js
+audioController.on('notePlayed', (note) => {
+  tablatureView.highlight(note.position);
+});
+```
+
+---
+
+### **6️⃣ NoteScheduler.js**
+
+* Garantit que les notes respectent :
+
+  * le **tempo**
+  * les **durées exactes**
+  * la **polyphonie**
+* Utile pour faire défiler automatiquement les notes et gérer des boucles d’apprentissage.
+
+---
+
+## **3️⃣ Intégration UI**
+
+* Composants React ajoutés :
+
+  * **PlaybackPanel.js** : boutons play/pause/stop, slider tempo, loop toggle.
+  * **Visualizer.js** : surbrillance de la note courante dans `TablatureView.js`.
+* Flux :
+
+```
+[React Component] -> AudioEngine -> MidiPlayer/SoundfontPlayer -> WebAudio
+[AudioEngine EventEmitter] -> UI (TablatureView + TrackView)
+```
+
+---
+
+## **4️⃣ Bonus fonctionnalités**
+
+* **Loop sur mesure** : sélectionner une mesure ou une phrase à répéter.
+* **Tempo variable** : ralentir pour apprentissage progressif.
+* **Mute / Solo** : isoler la main droite, la main gauche ou un instrument.
+* **Export audio** : générer un fichier WAV/MP3 depuis TESong.
+
+---
+
+Si tu veux, je peux te faire **un exemple concret de structure React + AudioEngine + TablatureView synchronisée** avec code de base prêt à intégrer.
+
+Veux‑tu que je fasse ça ?
+Parfait ! Voici un **prompt clair et complet** que tu peux donner à ton développeur pour la partie **lecture audio synchronisée** dans ton projet TEF‑Accordion :
+
+---
+
+## **Prompt pour le développeur**
+
+**Objectif :**
+Intégrer la lecture audio synchronisée avec la tablature dans le projet **TEF‑Accordion**, permettant de jouer une chanson et de voir les notes mises en surbrillance en temps réel.
+
+---
+
+### **Fonctionnalités principales à implémenter :**
+
+1. **Moteur audio (AudioEngine)**
+
+   * Interface principale exposée aux composants React.
+   * Méthodes à prévoir :
+
+     * `playSong(song: TESong)` → Lire une chanson complète.
+     * `pause()` → Pause de la lecture.
+     * `stop()` → Arrêt et remise au début.
+     * `seek(time: number)` → Aller à un point précis.
+     * `setTempo(tempo: number)` → Modifier le tempo.
+     * `setInstrument(instrument: Instrument)` → Choix de l’instrument.
+   * Internement, sélectionner la source audio : MIDI ou Soundfont.
+
+2. **Lecteur MIDI (MidiPlayer)**
+
+   * Convertir TESong → séquence MIDI.
+   * Utiliser `@tonejs/midi` ou similaire.
+   * Émettre des événements `noteOn / noteOff` pour synchroniser l’UI.
+
+3. **Lecteur Soundfont (SoundfontPlayer)**
+
+   * Jouer chaque note via un Soundfont.
+   * Supporter la polyphonie (plusieurs notes simultanées).
+   * Compatible avec `FingeringSolver` pour le rendu sonore réaliste.
+
+4. **Contrôleur de lecture (PlaybackController)**
+
+   * Gestion globale : play, pause, stop, boucle, tempo.
+   * Exposer un EventEmitter pour notifier les composants React :
+
+     ```js
+     audioController.on('notePlayed', (note) => {
+       tablatureView.highlight(note.position);
+     });
+     ```
+
+5. **Planification des notes (NoteScheduler)**
+
+   * Garantir que chaque note respecte le tempo et la durée.
+   * Supporter la polyphonie et les boucles d’apprentissage.
+
+6. **Composants React associés**
+
+   * **PlaybackPanel.js** : play/pause/stop, tempo, boucle.
+   * **Visualizer.js** : surbrillance des notes dans `TablatureView`.
+   * Synchronisation en temps réel entre l’audio et la tablature.
+
+---
+
+### **Fonctionnalités bonus souhaitées**
+
+* Loop sur mesure (mesure ou phrase à répéter).
+* Tempo variable pour l’apprentissage progressif.
+* Mute / Solo de la main droite, gauche ou instrument.
+* Export audio en WAV/MP3 depuis TESong.
+
+---
+
+### **Livrables attendus**
+
+* Modules audio (`AudioEngine`, `MidiPlayer`, `SoundfontPlayer`, `PlaybackController`, `NoteScheduler`) avec documentation.
+* Composants React fonctionnels et connectés au moteur audio.
+* Exemple d’intégration avec une chanson TESong de test.
+* Tests unitaires pour la synchronisation audio ↔ tablature.
+
+---
+
+Si tu veux, je peux te **faire une version encore plus concise et directe**, prête à envoyer par e-mail ou Slack à ton développeur.
+Veux‑tu que je fasse ça ?

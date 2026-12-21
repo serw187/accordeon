@@ -1,0 +1,120 @@
+
+
+
+----
+#!/bin/bash
+# parse_tef3.sh
+# Parser TEF3 complet pour Electron (JSON output)
+
+INPUT_FILE="$1"
+OUTPUT_FILE="$2"
+
+if [[ -z "$INPUT_FILE" || -z "$OUTPUT_FILE" ]]; then
+    echo "Usage: $0 <input.tef> <output.json>"
+    exit 1
+fi
+
+# Fonction pour ajouter une clé JSON
+json_key() {
+    local key="$1"
+    local value="$2"
+    echo "\"$key\": $value"
+}
+
+# Fonction pour lire un entier ou chaîne depuis un fichier TEF
+read_tef_value() {
+    local line="$1"
+    echo "$line" | awk -F'=' '{print $2}' | tr -d '[:space:]'
+}
+
+# Initialisation JSON
+echo "{" > "$OUTPUT_FILE"
+
+# =========================
+# PARTIE METADONNEES
+# =========================
+echo "\"fileMetadata\": {" >> "$OUTPUT_FILE"
+while read -r line; do
+    case "$line" in
+        majorVersion=*)
+            echo "$(json_key "majorVersion" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        initialBpm=*)
+            echo "$(json_key "initialBpm" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        toneChorus=*)
+            echo "$(json_key "toneChorus" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        toneReverb=*)
+            echo "$(json_key "toneReverb" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        syncopation=*)
+            echo "$(json_key "syncopation" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        hasTextEvents=*)
+            echo "$(json_key "hasTextEvents" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        hasChords=*)
+            echo "$(json_key "hasChords" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        hasCopyright=*)
+            echo "$(json_key "hasCopyright" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        hasReadingList=*)
+            echo "$(json_key "hasReadingList" $(read_tef_value "$line"))," >> "$OUTPUT_FILE"
+            ;;
+        hasUrl=*)
+            echo "$(json_key "hasUrl" $(read_tef_value "$line"))" >> "$OUTPUT_FILE"
+            ;;
+    esac
+done < <(grep -E '^(majorVersion|initialBpm|toneChorus|toneReverb|syncopation|hasTextEvents|hasChords|hasCopyright|hasReadingList|hasUrl)=' "$INPUT_FILE")
+echo "}," >> "$OUTPUT_FILE"
+
+# =========================
+# PARTIE SONG METADATA
+# =========================
+echo "\"songMetadata\": {" >> "$OUTPUT_FILE"
+while read -r line; do
+    case "$line" in
+        songTitle=*)
+            echo "$(json_key "songTitle" "\"$(read_tef_value "$line")\"")," >> "$OUTPUT_FILE"
+            ;;
+        authorName=*)
+            echo "$(json_key "authorName" "\"$(read_tef_value "$line")\"")," >> "$OUTPUT_FILE"
+            ;;
+        comments=*)
+            echo "$(json_key "comments" "\"$(read_tef_value "$line")\"")," >> "$OUTPUT_FILE"
+            ;;
+        notes=*)
+            echo "$(json_key "notes" "\"$(read_tef_value "$line")\"")," >> "$OUTPUT_FILE"
+            ;;
+        url=*)
+            echo "$(json_key "url" "\"$(read_tef_value "$line")\"")," >> "$OUTPUT_FILE"
+            ;;
+        copyright=*)
+            echo "$(json_key "copyright" "\"$(read_tef_value "$line")\"")" >> "$OUTPUT_FILE"
+            ;;
+    esac
+done < <(grep -E '^(songTitle|authorName|comments|notes|url|copyright)=' "$INPUT_FILE")
+echo "}," >> "$OUTPUT_FILE"
+
+# =========================
+# PARTIE TRACKS
+# =========================
+echo "\"tracks\": [" >> "$OUTPUT_FILE"
+track_count=0
+while read -r line; do
+    if [[ "$line" =~ ^track ]]; then
+        track_name=$(echo "$line" | cut -d'=' -f2)
+        if [[ $track_count -gt 0 ]]; then
+            echo "," >> "$OUTPUT_FILE"
+        fi
+        echo "{" >> "$OUTPUT_FILE"
+        echo "$(json_key "trackName" "\"$track_name\"")" >> "$OUTPUT_FILE"
+        echo "}" >> "$OUTPUT_FILE"
+        ((track_count++))
+    fi
+done < <(grep '^track' "$INPUT_FILE")
+echo "]," >> "$OUTPUT_FILE"
+
+# Partie mesures et composants à compléter dans la prochaine réponse

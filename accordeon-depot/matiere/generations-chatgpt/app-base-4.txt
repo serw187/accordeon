@@ -1,0 +1,110 @@
+
+
+
+----
+#!/bin/bash
+
+# Création de la structure du projet Electron + React
+mkdir -p tef-electron-app/{components,assets,utils}
+
+# Package.json basique
+cat > tef-electron-app/package.json <<EOL
+{
+  "name": "tef-electron-app",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "react-start": "webpack serve --mode development"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "electron": "^26.0.0",
+    "webpack": "^5.88.2",
+    "webpack-cli": "^5.1.4",
+    "babel-loader": "^9.1.3",
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "@babel/preset-react": "^7.23.0"
+  }
+}
+EOL
+
+# Fichier index.html
+cat > tef-electron-app/index.html <<EOL
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TEF Electron App</title>
+</head>
+<body>
+    <div id="root"></div>
+    <script src="./renderer.js"></script>
+</body>
+</html>
+EOL
+
+# Renderer React minimal
+cat > tef-electron-app/renderer.js <<EOL
+import React from 'react';
+import ReactDOM from 'react-dom';
+import App from './components/App';
+
+ReactDOM.render(<App />, document.getElementById('root'));
+EOL
+
+# Composant App.js
+cat > tef-electron-app/components/App.js <<EOL
+import React, { useState } from 'react';
+import FileLoader from './FileLoader';
+import SongView from './SongView';
+
+export default function App() {
+  const [song, setSong] = useState(null);
+
+  return (
+    <div>
+      <h1>TEF Electron App</h1>
+      <FileLoader setSong={setSong} />
+      {song && <SongView song={song} />}
+    </div>
+  );
+}
+EOL
+
+# Composant FileLoader.js
+cat > tef-electron-app/components/FileLoader.js <<EOL
+import React from 'react';
+const { ipcRenderer } = window.require('electron');
+
+export default function FileLoader({ setSong }) {
+  const openFile = async () => {
+    const result = await ipcRenderer.invoke('open-tef-file');
+    if(result) setSong(result);
+  }
+
+  return <button onClick={openFile}>Charger TEF</button>;
+}
+EOL
+
+# Composant SongView.js
+cat > tef-electron-app/components/SongView.js <<EOL
+import React from 'react';
+
+export default function SongView({ song }) {
+  return (
+    <div>
+      <h2>{song.songMetadata?.songTitle || 'Titre inconnu'}</h2>
+      <p>Auteur: {song.songMetadata?.authorName || 'Inconnu'}</p>
+      <p>Mesures: {song.measures?.length || 0}</p>
+      {/* TODO: Affichage détaillé de chaque mesure et piste */}
+    </div>
+  );
+}
+EOL
+
+echo "Structure initiale des fichiers manquants créée."

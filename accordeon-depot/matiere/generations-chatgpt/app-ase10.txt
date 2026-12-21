@@ -1,0 +1,61 @@
+
+
+
+----
+#!/bin/bash
+# parser_tef3_part2.sh - Mesures et Tracks pour TEF3
+
+# TEMeasure
+parse_measures() {
+    local file="$1"
+    local measureCount=$(grep -c "^MEASURE_" "$file")
+    echo "Total Measures: $measureCount"
+
+    for ((i=1; i<=measureCount; i++)); do
+        local prefix="MEASURE_$i"
+        local keySignature=$(grep "^$prefix_KEY_SIGNATURE" "$file" | cut -d'=' -f2)
+        local numerator=$(grep "^$prefix_TIME_NUMERATOR" "$file" | cut -d'=' -f2)
+        local denominator=$(grep "^$prefix_TIME_DENOMINATOR" "$file" | cut -d'=' -f2)
+        local pickup=$(grep "^$prefix_PICKUP" "$file" | cut -d'=' -f2)
+        local adlib=$(grep "^$prefix_ADLIB" "$file" | cut -d'=' -f2)
+
+        echo "Measure $i:"
+        echo "  Key Signature: $keySignature, Time: $numerator/$denominator"
+        echo "  Pickup: $pickup, Adlib: $adlib"
+    done
+}
+
+# TETrack
+parse_tracks() {
+    local file="$1"
+    local trackCount=$(grep -c "^TRACK_" "$file")
+    echo "Total Tracks: $trackCount"
+
+    for ((i=1; i<=trackCount; i++)); do
+        local prefix="TRACK_$i"
+        local name=$(grep "^$prefix_NAME" "$file" | cut -d'=' -f2)
+        local stringCount=$(grep "^$prefix_STRING_COUNT" "$file" | cut -d'=' -f2)
+        local midiInstrument=$(grep "^$prefix_MIDI" "$file" | cut -d'=' -f2)
+        local clef=$(grep "^$prefix_CLEF" "$file" | cut -d'=' -f2)
+        local tuning=$(grep "^$prefix_TUNING" "$file" | cut -d'=' -f2)
+
+        echo "Track $i: $name"
+        echo "  Strings: $stringCount, MIDI: $midiInstrument, Clef: $clef"
+        echo "  Tuning: $tuning"
+    done
+}
+
+# Fonction main partie 2
+parse_tef3_measures_tracks() {
+    local file="$1"
+    parse_measures "$file"
+    parse_tracks "$file"
+}
+
+# Usage
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $0 <tef3_file>"
+    exit 1
+fi
+
+parse_tef3_measures_tracks "$1"

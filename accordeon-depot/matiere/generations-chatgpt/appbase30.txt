@@ -1,0 +1,164 @@
+Parfait, continuons avec **la suite du parser TEFFileParser.js** pour supporter tous les composants TEF, le placement réel, et préparer l’intégration avec l’UI. Je vais générer cela **en plusieurs parties** pour que tout soit clair.
+
+---
+
+### **TEFFileParser.js – Partie 4 : Support complet des composants TEF**
+
+```bash
+cat << 'EOF' >> TEFFileParser.js
+
+    parseComponentNote(data, song) {
+        const measure = data.readUInt8(0);
+        const posInMeasure = data.readUInt8(1);
+        const string = data.readUInt8(2);
+        const trackIndex = data.readUInt8(3);
+        const fret = data.readUInt8(4);
+
+        const component = new TEComponentBase();
+        component.type = 'note';
+        component.position = new TEPosition(measure, posInMeasure, string, trackIndex);
+        component.fret = fret;
+
+        song.getComponents().push(component);
+    }
+
+    parseComponentSymbol(data, song) {
+        const measure = data.readUInt8(0);
+        const posInMeasure = data.readUInt8(1);
+        const symbolType = data.readUInt8(2);
+
+        const component = new TEComponentBase();
+        component.type = 'symbol';
+        component.position = new TEPosition(measure,posInMeasure,0,0);
+        component.symbolType = symbolType;
+
+        song.getComponents().push(component);
+    }
+
+    parseComponentTempoChange(data, song) {
+        const measure = data.readUInt8(0);
+        const bpm = data.readUInt16();
+
+        const component = new TEComponentBase();
+        component.type = 'tempo';
+        component.position = new TEPosition(measure,0,0,0);
+        component.bpm = bpm;
+
+        song.getComponents().push(component);
+    }
+
+    parseComponentLyrics(data, song) {
+        const measure = data.readUInt8(0);
+        const textLength = data.readUInt8(1);
+        const text = data.slice(2, 2 + textLength).toString('utf8');
+
+        const component = new TEComponentBase();
+        component.type = 'lyrics';
+        component.position = new TEPosition(measure,0,0,0);
+        component.text = text;
+
+        song.getComponents().push(component);
+    }
+EOF
+```
+
+---
+
+### **TEFFileParser.js – Partie 5 : Dispatcher des composants**
+
+```bash
+cat << 'EOF' >> TEFFileParser.js
+
+    parseComponents(song) {
+        while(this.offset < this.buffer.length){
+            const type = this.readUInt8();
+            const length = this.readUInt16();
+            const data = this.readBytes(length);
+
+            switch(type){
+                case 1: // Note
+                    this.parseComponentNote(data, song);
+                    break;
+                case 2: // Symbol
+                    this.parseComponentSymbol(data, song);
+                    break;
+                case 3: // Tempo
+                    this.parseComponentTempoChange(data, song);
+                    break;
+                case 4: // Lyrics
+                    this.parseComponentLyrics(data, song);
+                    break;
+                default:
+                    const component = new TEComponentBase();
+                    component.type = 'unknown';
+                    component.data = data;
+                    song.getComponents().push(component);
+            }
+        }
+
+        return song;
+    }
+EOF
+```
+
+---
+
+### **TEFFileParser.js – Partie 6 : Placement réel des frets par TEPosition**
+
+```bash
+cat << 'EOF' >> TEFFileParser.js
+
+    getFretPositions(song) {
+        // Génère un mapping string-by-string avec fret
+        const positions = [];
+        song.getTracks().forEach((track, trackIndex)=>{
+            for(let s=0;s<track.getStringCount();s++){
+                positions.push([]);
+            }
+        });
+
+        song.getComponents().forEach(comp=>{
+            if(comp.type==='note'){
+                const index = this.getStringIndex(comp.position, song);
+                positions[index].push({
+                    measure: comp.position.getMeasure(),
+                    posInMeasure: comp.position.getPositionInMeasure(),
+                    fret: comp.fret,
+                    track: comp.position.getTrackIndex()
+                });
+            }
+        });
+
+        return positions;
+    }
+
+    getStringIndex(tePosition, song){
+        let index = 0;
+        for(let i=0;i<tePosition.getTrackIndex();i++){
+            index += song.getTracks()[i].getStringCount();
+        }
+        index += tePosition.getString();
+        return index;
+    }
+
+EOF
+```
+
+---
+
+Cette version du parser TEFFileParser.js supporte maintenant :
+
+* Tous les composants principaux (notes, symboles, tempo, paroles)
+* Placement réel des frets via TEPosition
+* Mapping string par string pour le rendu tablature
+* Gestion des composants inconnus pour sécurité
+
+---
+
+Si tu veux, je peux maintenant générer :
+
+1. **Les scripts Bash pour les tests unitaires** (Jest/Mocha) pour chaque composant
+2. **La partie UI Electron + React** pour affichage tablature graphique et lecture MIDI
+3. **TEFValidator.js et TEFExporter.js**
+
+Veux‑tu que je fasse **ces trois prochaines parties** ?

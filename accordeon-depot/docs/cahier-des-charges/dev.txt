@@ -1,0 +1,987 @@
+Parfait. Je vais te générer **un cahier des charges complet et opérationnel** pour un développeur, prêt à l’emploi.
+Je vais détailler **tout : objectifs, fonctionnalités, architecture, modules, fichiers, priorités, règles musicales, tests et livrables**, en plusieurs parties si nécessaire.
+
+---
+
+# **Cahier des charges – TEF-Accordion (Electron App)**
+
+## **1. Contexte et objectif**
+
+**Projet :** TEF-Accordion
+**But :** Développer une application desktop multiplateforme (Windows, Mac, Linux) pour manipuler, éditer et générer des tablatures pour accordéons diatoniques.
+**Public cible :** Accordéonistes, compositeurs, enseignants, amateurs de musique traditionnelle.
+**Formats pris en charge :** TEF (format central), MIDI, TXT, ABC, PDF (via MusicXML si nécessaire).
+**Systèmes de tablature :** CADB, Corgeron, D.E.S.
+**Fonctions principales :**
+
+1. Visualiser et éditer des tablatures et partitions.
+2. Générer automatiquement les doigtés et soufflets.
+3. Générer la main gauche (basses et accords) avec BassLine et addFkey.
+4. Importer/exporter plusieurs formats musicaux.
+5. Gérer des règles musicales (Push/Draw, limites sur SOL/FA, jeu en rang unique).
+6. Fournir un éditeur interactif de tablatures.
+7. Assurer la validation musicale et tablature cohérente.
+
+---
+
+## **2. Fonctionnalités détaillées**
+
+### **2.1 Core TEF**
+
+* Modéliser la structure musicale :
+
+  * `TESong` : partition complète
+  * `TETrack` : piste (instrument ou voix)
+  * `TEMeasure` : mesure
+  * `TEPosition` : position temporelle
+  * `TENote` : note avec durée, hauteur, doigté
+  * `TERest` : silence
+  * `TETimeSignature` : signature rythmique
+  * `TETempo` : tempo
+  * `TEKeySignature` : armature de clé
+* Gestion de l’édition et des conversions.
+
+---
+
+### **2.2 Accordéon diatonique**
+
+* Modélisation complète du clavier :
+
+  * Rangs, boutons, soufflets (Push/Draw)
+  * Mapping main droite / main gauche (claviers 2 ou 3 rangs, 8 ou 12 basses)
+  * Logique de doigtés multiples
+* Modules :
+
+  * `Accordion.js`, `AccordionKeyboard.js`, `AccordionRow.js`, `AccordionButton.js`, `AccordionBass.js`
+  * `BellowsDirection.js`, `AccordionFingering.js`, `FingerChoice.js`
+  * `BellowsRuleEngine.js`, `BellowsConstraint.js` (gestion des règles)
+
+---
+
+### **2.3 Tablature**
+
+* Support CADB / Corgeron / DES
+* Conversion entre formats
+* Modules :
+
+  * `Tablature.js`, `TablatureLine.js`, `TablatureSymbol.js`
+  * `CADBTablature.js`, `CorgeronTablature.js`, `DESTablature.js`
+  * `DESAnnotation.js`, `TablatureConverter.js`
+* Gestion de l’affichage et positionnement Y via configuration ou offset.
+
+---
+
+### **2.4 BassLine et addFkey**
+
+* **BassLine** : générer ligne basses/accords
+
+  * Pattern personnalisable (ex : "Ba-a", "B--a-a", etc.)
+  * Durée des notes configurable (noire, croche, double croche)
+* **addFkey** : générer accompagnement main gauche clé de Fa
+
+  * Respecte symboles d’accord
+  * Pattern configurable pour accords et basses
+* Modules :
+
+  * `BassPattern.js`, `BassPatternParser.js`, `BassGenerator.js`
+  * `AddFKeyGenerator.js`, `AddFKeyPattern.js`, `AddFKeyPatternParser.js`
+  * `ChordToNotesResolver.js` (convertit symbole d’accord → notes)
+
+---
+
+### **2.5 Accords**
+
+* Reconnaissance et parsing des symboles d’accord :
+
+  * majeurs, mineurs, 7ème, M7, sus4, augmentés, diminués, neuvième…
+* Modules :
+
+  * `Chord.js`, `ChordParser.js`, `ChordSymbol.js`, `ChordQuality.js`, `ChordDictionary.json`
+
+---
+
+### **2.6 Import / Export**
+
+* Import :
+
+  * `TEFParser.js`, `MIDIParser.js`, `ABCParser.js`, `TXTParser.js`, `PDFParser.js`, `MusicXMLParser.js`
+  * `ImportManager.js`, `PDFImportAdapter.js`
+* Export :
+
+  * `TEFExporter.js`, `MIDIExporter.js`, `ABCExporter.js`, `TXTExporter.js`, `PDFExporter.js`, `MusicXMLExporter.js`
+* Convertir formats en TEF pivot
+
+---
+
+### **2.7 Édition**
+
+* Éditeur interactif de tablature :
+
+  * Modifier doigtés
+  * Choix Push/Draw
+  * Correction de conflits
+  * Modules :
+
+    * `TablatureEditor.js`, `FingeringEditor.js`, `ButtonChoiceEditor.js`, `ConflictResolver.js`
+
+---
+
+### **2.8 Résolution automatique de doigtés**
+
+* Générer toutes les solutions possibles
+* Filtrer selon règles (ex : SOL toujours pousser, FA tirer, rang unique)
+* Modules :
+
+  * `FingeringSolver.js`, `FingeringCandidate.js`, `FingeringScorer.js`
+
+---
+
+### **2.9 Validation**
+
+* Vérification de la cohérence musicale et tablature
+* Modules :
+
+  * `SongValidator.js`, `TablatureValidator.js`, `AccordionValidator.js`
+
+---
+
+### **2.10 Utilitaires**
+
+* Gestion durée, rythme, pitch, logs, validation
+* Modules :
+
+  * `DurationUtils.js`, `RhythmUtils.js`, `PitchUtils.js`, `ValidationUtils.js`, `Logger.js`
+
+---
+
+### **2.11 Electron UI**
+
+* Main process :
+
+  * `main.js`, `preload.js`, `ipc.js`
+* Renderer :
+
+  * `App.js`, `Editor.js`, `TablatureView.js`, `TrackView.js`
+* Assets : `fonts/tablature.ttf`, `icons/*.svg`, `templates/*.html`
+
+---
+
+Je continue avec **partie 2 : structure de fichiers complète, tests et exemples, workflow dev et priorités**, dans le prochain message pour ne pas tout mélanger.
+
+# **Cahier des charges – TEF-Accordion (Partie 2)**
+
+## **3️⃣ Structure de fichiers complète**
+
+### **3.1 Core**
+
+```
+src/core/
+TESong.js
+TETrack.js
+TEMeasure.js
+TEPosition.js
+TENote.js
+TERest.js
+TETimeSignature.js
+TETempo.js
+TEKeySignature.js
+```
+
+### **3.2 Accordion**
+
+```
+src/accordion/
+Accordion.js
+AccordionKeyboard.js
+AccordionRow.js
+AccordionButton.js
+AccordionBass.js
+BellowsDirection.js
+AccordionFingering.js
+FingerChoice.js
+BellowsRuleEngine.js
+BellowsConstraint.js
+```
+
+### **3.3 Tablature**
+
+```
+src/tablature/
+Tablature.js
+TablatureLine.js
+TablatureSymbol.js
+CADBTablature.js
+CorgeronTablature.js
+DESTablature.js
+DESAnnotation.js
+TablatureConverter.js
+```
+
+### **3.4 Mapping**
+
+```
+src/mapping/
+RH_2R_GC_21.json
+RH_3R_GCF.json
+LH_8Bass.json
+LH_12Bass.json
+KeyboardMapping.js
+NoteToButtonResolver.js
+ButtonToNoteResolver.js
+```
+
+### **3.5 Bass / addFkey**
+
+```
+src/bass/
+BassPattern.js
+BassPatternParser.js
+BassGenerator.js
+ChordDictionary.js
+
+src/addFkey/
+AddFKeyGenerator.js
+AddFKeyPattern.js
+AddFKeyPatternParser.js
+ChordToNotesResolver.js
+```
+
+### **3.6 Chords**
+
+```
+src/chords/
+Chord.js
+ChordParser.js
+ChordSymbol.js
+ChordQuality.js
+ChordDictionary.json
+```
+
+### **3.7 Import / Export**
+
+```
+src/import/
+TEFParser.js
+MIDIParser.js
+ABCParser.js
+TXTParser.js
+PDFParser.js
+MusicXMLParser.js
+ImportManager.js
+PDFImportAdapter.js
+
+src/export/
+TEFExporter.js
+MIDIExporter.js
+ABCExporter.js
+TXTExporter.js
+PDFExporter.js
+MusicXMLExporter.js
+```
+
+### **3.8 Édition / Solver / Validation / Utils**
+
+```
+src/editor/
+TablatureEditor.js
+FingeringEditor.js
+ButtonChoiceEditor.js
+ConflictResolver.js
+
+src/solver/
+FingeringSolver.js
+FingeringCandidate.js
+FingeringScorer.js
+
+src/validation/
+SongValidator.js
+TablatureValidator.js
+AccordionValidator.js
+
+src/utils/
+DurationUtils.js
+RhythmUtils.js
+PitchUtils.js
+ValidationUtils.js
+Logger.js
+```
+
+### **3.9 Electron**
+
+```
+electron/
+main.js
+preload.js
+ipc.js
+
+electron/renderer/
+App.js
+Editor.js
+TablatureView.js
+TrackView.js
+```
+
+### **3.10 Assets**
+
+```
+assets/fonts/tablature.ttf
+assets/icons/push.svg
+assets/icons/draw.svg
+assets/templates/cadb.html
+assets/templates/corgeron.html
+```
+
+### **3.11 Config**
+
+```
+config/app.json
+config/accordion.json
+config/tablature.json
+config/shortcuts.json
+```
+
+### **3.12 Tests**
+
+* Tests pour tous les modules, organisés par dossier (core, accordion, tablature, import, export, bass, addFkey, chords, editor, solver, validation, utils, electron/renderer, config)
+
+### **3.13 Examples**
+
+```
+examples/sample.tef.json
+examples/sample.abc
+examples/sample.mid
+examples/sample.txt
+examples/sample.pdf
+```
+
+---
+
+Je continue dans le prochain message avec **workflow développement, priorités, règles musicales et bonnes pratiques pour le dev**, pour que le cahier des charges soit totalement opérationnel.
+
+# **Cahier des charges – TEF-Accordion (Partie 3)**
+
+## **4️⃣ Workflow développement**
+
+### **4.1 Ordre recommandé**
+
+1. **Core TEF**
+
+   * Créer toutes les classes de base (`TESong`, `TETrack`, `TEMeasure`, `TENote`, etc.)
+   * Implémenter méthodes de lecture/écriture et conversion JSON TEF
+2. **Accordion**
+
+   * Modéliser clavier droit/gauche
+   * Implémenter boutons, rangs, soufflets et règles de doigtés
+3. **Tablature**
+
+   * Générer CADB, Corgeron et DES
+   * Tester positionnement Y, conversion entre formats
+4. **BassLine et addFkey**
+
+   * Générer lignes de basses et accords selon patterns
+   * Gestion main gauche et accords complets
+5. **Import / Export**
+
+   * Implémenter tous les parsers (TEF, MIDI, ABC, TXT, PDF/MusicXML)
+   * Implémenter tous les exporteurs
+6. **Éditeur de tablature**
+
+   * Edition interactive des doigtés et Push/Draw
+   * Résolution des conflits
+7. **Solver**
+
+   * Générer toutes les options possibles
+   * Filtrer selon règles musicales
+8. **Validation**
+
+   * Vérification cohérence musicale
+   * Vérification cohérence tablature
+9. **UI Electron**
+
+   * Intégrer modules dans l’interface
+   * Chargement/affichage fichiers
+10. **Tests unitaires et d’intégration**
+
+    * Couvrir tous les modules et formats
+    * Exemples de fichiers pour tests
+
+---
+
+### **4.2 Bonnes pratiques**
+
+* Respect strict des règles de doigtés Push/Draw
+* Modularité : chaque module doit être indépendant et testable
+* Documentation interne claire pour chaque classe et fonction
+* Préférer JSON comme format pivot pour simplifier import/export
+* Gestion des exceptions et des erreurs d’édition
+* Prioriser la lisibilité du code pour que d’autres développeurs puissent maintenir
+
+---
+
+## **5️⃣ Règles musicales et contraintes**
+
+### **5.1 Accordéon diatonique**
+
+* Chaque note a un ou plusieurs boutons possibles
+* Push = Pousser le soufflet, Draw = Tirer le soufflet
+* Certains accords (SOL, FA) peuvent se jouer en Push ou Draw
+* Jeu en rang unique possible (DO ou SOL)
+* Les notes peuvent être dupliquées sur plusieurs rangs, le choix du rang affecte le doigté
+
+### **5.2 Tablature**
+
+* **CADB** : 3 lignes (Pousser, Tirer, Basses/Accords), primes indiquent le rang
+* **Corgeron** : 4 lignes (Alt, C, G, Basses/Accords), notes Tirer soulignées
+* **DES** : annotations au-dessus de chaque note, compatible double portée
+
+### **5.3 BassLine / addFkey**
+
+* Pattern configurable
+* Lettres majuscules = Basse, lettres minuscules = Accord, chiffres = intervalle (tierce/quinte)
+* Symbole `-` pour prolonger durée
+* Respecter tempo et durée de note
+
+### **5.4 Validation**
+
+* Vérifier que les doigtés sont possibles selon le clavier choisi
+* Vérifier que les notes et mesures sont cohérentes
+* Vérifier que la tablature ne contient pas d’incohérences (push/draw impossible, double attribution, etc.)
+
+---
+
+Je continue dans le prochain message avec **plan de livrables, tests et exemples**, pour que le développeur ait tout ce qu’il lui faut.
+
+
+# **Cahier des charges – TEF-Accordion (Partie 4)**
+
+## **6️⃣ Plan de livrables**
+
+### **6.1 Modules fonctionnels**
+
+* `core/` : toutes les classes TEF avec méthodes de lecture/écriture JSON
+* `accordion/` : clavier droit/gauche, rangs, boutons, soufflets, règles de doigtés
+* `tablature/` : génération CADB, Corgeron, DES, conversion entre formats
+* `bass/` : génération ligne basses/accords
+* `addFkey/` : génération main gauche clé de Fa
+* `chords/` : reconnaissance et parsing des accords
+* `import/` : parsers TEF, MIDI, ABC, TXT, PDF/MusicXML
+* `export/` : export TEF, MIDI, ABC, TXT, PDF/MusicXML
+* `editor/` : édition interactive des tablatures
+* `solver/` : génération de solutions de doigtés
+* `validation/` : vérification de cohérence musicale et tablature
+* `utils/` : fonctions auxiliaires (durée, pitch, rythme, logs)
+* `electron/` : interface graphique, main/renderer process
+* `config/` : fichiers JSON de configuration
+* `assets/` : fonts, icônes, templates
+* `examples/` : fichiers exemples pour tests et démo
+
+---
+
+### **6.2 Tests**
+
+* **Unitaires** : chaque module, chaque classe, chaque fonction
+* **Intégration** : import/export + core + accordion + tablature + bass/addFkey
+* **Exemples** : fichiers pour vérifier génération correcte de tablatures CADB/Corgeron/DES
+
+---
+
+### **6.3 Exemples fournis**
+
+```
+examples/sample.tef.json
+examples/sample.abc
+examples/sample.mid
+examples/sample.txt
+examples/sample.pdf
+```
+
+* Chaque exemple couvre : une ligne de mélodie, doigtés multiples, soufflets, basses/accords, pattern addFkey, et un système de tablature différent.
+
+---
+
+### **6.4 Documentation**
+
+* Documentation interne de chaque module (JSDoc ou équivalent)
+* Guide rapide pour développeur :
+
+  * Architecture globale
+  * Règles Push/Draw
+  * Règles tablature CADB/Corgeron/DES
+  * Exemples d’import/export
+  * Exemple de pattern BassLine/addFkey
+
+---
+
+### **6.5 Checklist de validation avant livraison**
+
+1. Toutes les classes TEF fonctionnent (création, édition, export JSON)
+2. Clavier accordéon complet, Push/Draw respectés
+3. Tablatures CADB/Corgeron/DES correctes et lisibles
+4. BassLine/addFkey générés correctement selon patterns
+5. Import/export multi-format validé
+6. Éditeur interactif fonctionnel
+7. Solver propose toutes les solutions et filtre selon règles
+8. Validation musicale et tablature sans erreur
+9. UI Electron permet chargement/édition/export des fichiers
+10. Tous les tests unitaires passent
+11. Exemples fournis génèrent la sortie attendue
+
+---
+
+Si tu veux, je peux maintenant te générer **une dernière partie avec un plan détaillé de priorités de développement et roadmap**, pour que le développeur sache exactement quoi coder en premier et dans quel ordre, étape par étape.
+
+Veux‑tu que je fasse ça ?
+# **Cahier des charges – TEF-Accordion (Partie 5 – Roadmap et priorités)**
+
+## **7️⃣ Roadmap de développement et priorités**
+
+### **Phase 1 : Core et Accordéon**
+
+1. Implémenter `TESong`, `TETrack`, `TEMeasure`, `TENote`, `TEPosition`, `TERest`, `TETimeSignature`, `TETempo`, `TEKeySignature`.
+2. Ajouter méthodes de lecture/écriture JSON TEF.
+3. Implémenter `Accordion.js` et classes associées (`AccordionKeyboard.js`, `AccordionRow.js`, `AccordionButton.js`, `AccordionBass.js`).
+4. Implémenter logique soufflets Push/Draw, rangs, duplications de notes, règles de doigtés.
+
+---
+
+### **Phase 2 : Tablature**
+
+1. Implémenter génération des tablatures CADB, Corgeron et DES.
+2. Implémenter `TablatureConverter.js` pour conversion entre systèmes.
+3. Ajouter support offset et position Y configurable pour affichage correct.
+
+---
+
+### **Phase 3 : BassLine et addFkey**
+
+1. Implémenter `BassPattern.js`, `BassPatternParser.js`, `BassGenerator.js`.
+2. Implémenter `AddFKeyGenerator.js`, `AddFKeyPattern.js`, `AddFKeyPatternParser.js`.
+3. Résolution accords → notes (`ChordToNotesResolver.js`).
+4. Validation du pattern et de la durée de chaque note selon mesure et tempo.
+
+---
+
+### **Phase 4 : Import / Export**
+
+1. Implémenter tous les parsers : TEF, MIDI, ABC, TXT, PDF/MusicXML.
+2. Implémenter tous les exporteurs.
+3. Assurer conversion vers format TEF pivot.
+
+---
+
+### **Phase 5 : Édition**
+
+1. Développer `TablatureEditor.js`, `FingeringEditor.js`, `ButtonChoiceEditor.js`.
+2. Implémenter gestion des conflits (`ConflictResolver.js`).
+3. Validation instantanée de l’édition.
+
+---
+
+### **Phase 6 : Solver**
+
+1. Générer toutes les solutions de doigtés pour chaque note.
+2. Implémenter filtrage selon règles Push/Draw, choix rang unique, limitations sur SOL/FA.
+3. Ajouter scoring des solutions (`FingeringScorer.js`) pour proposer la meilleure option.
+
+---
+
+### **Phase 7 : Validation**
+
+1. Vérifier cohérence musicale globale (`SongValidator.js`).
+2. Vérifier cohérence tablature (`TablatureValidator.js`).
+3. Vérifier accordéon et doigtés (`AccordionValidator.js`).
+
+---
+
+### **Phase 8 : UI Electron**
+
+1. Intégrer modules dans UI principale (`App.js`).
+2. Affichage de tablature et piste (`TablatureView.js`, `TrackView.js`).
+3. Chargement, édition et export des fichiers.
+4. Gestion des interactions utilisateur et feedback visuel.
+
+---
+
+### **Phase 9 : Tests et Exemples**
+
+1. Écrire tests unitaires pour tous les modules.
+2. Écrire tests d’intégration pour import/export + core + accordion + tablature + bass/addFkey.
+3. Valider tous les exemples fournis (`sample.tef.json`, `sample.abc`, `sample.mid`, `sample.txt`, `sample.pdf`).
+4. Couverture complète et vérification de cohérence.
+
+---
+
+### **Phase 10 : Documentation finale**
+
+1. Documenter toutes les classes et méthodes (JSDoc).
+2. Fournir guide rapide pour développeur et utilisateur.
+3. Fournir instructions pour ajouter de nouveaux claviers ou patterns.
+
+---
+
+Si tu veux, je peux te générer **une version finale prête à remettre à un développeur**, en **un seul PDF ou fichier markdown**, avec **toutes les parties du cahier des charges fusionnées**, pour qu’il ait tout en main sans rien manquer.
+
+Veux‑tu que je fasse ça ?
+D’accord. Je vais être **exhaustif et systématique** sur les librairies, en couvrant **tous les besoins du projet**, module par module, sans rien oublier. Je vais catégoriser par usage et détailler chaque type de lib utile pour TEF-Accordion.
+
+---
+
+## **Librairies recommandées – Liste exhaustive**
+
+### **1️⃣ Electron / Desktop**
+
+* **electron** : framework principal pour desktop multiplateforme
+* **electron-builder** : créer des packages Windows, Mac, Linux
+* **electron-reload** : reload automatique pendant le dev
+* **electron-store** : stockage de configurations utilisateur
+* **@electron/remote** : communication main/renderer simplifiée
+* **electron-log** : logging spécifique Electron
+
+---
+
+### **2️⃣ UI / Frontend**
+
+* **react** ou **vue** : framework pour interface moderne
+* **react-dom / vue-dom** : rendu dans le DOM
+* **redux** ou **zustand** : gestion centralisée état (optionnel)
+* **react-router-dom** : navigation entre vues
+* **tailwindcss**, **w3.css**, **shadcn/ui** : styling rapide
+* **framer-motion** : animations UI (ex : transitions tablature)
+* **recharts** : si on veut visualiser mesures ou patterns graphiquement
+* **lucide-react** : icônes pour boutons Push/Draw
+* **konva / react-konva** : dessin interactif pour éditeur de tablature
+* **clsx** : gestion conditionnelle des classes CSS
+
+---
+
+### **3️⃣ Musical / Audio**
+
+* **@tonejs/midi** : parser et exporter fichiers MIDI
+* **abcjs** : parser et rendre notation ABC
+* **musicxml-interfaces / musicxml-formatter** : parser/export MusicXML
+* **midifile** : alternative pour parser MIDI si plus léger
+* **soundfont-player** (optionnel) : playback des notes MIDI
+* **webmidi** (optionnel) : si on veut supporter contrôle via accordéon réel
+* **pitchfinder** (optionnel) : analyse audio pour validation si besoin
+
+---
+
+### **4️⃣ Parsing / Conversion**
+
+* **fast-xml-parser** : parser MusicXML et autres XML
+* **csv-parse / papaparse** : si besoin convertir TXT/CSV
+* **js-yaml** : si configs YAML possibles
+* **jsonfile / fs-extra** : lecture/écriture fichiers JSON simplifiée
+* **path** : manipulation chemins fichiers
+* **glob** : recherche fichiers sur disque
+
+---
+
+### **5️⃣ PDF / Export**
+
+* **pdf-lib** : créer/modifier PDF
+* **pdfkit** : alternative pour génération PDF
+* **jsPDF** : export PDF simple depuis le renderer
+* **html-pdf / puppeteer** : convertir HTML tablature en PDF si besoin
+
+---
+
+### **6️⃣ Utils / Support**
+
+* **lodash** : utilitaires JS (clone, merge, deep access)
+* **dayjs / luxon** : gestion date et temps (tempo, logs)
+* **uuid** : générer identifiants uniques (notes, mesures)
+* **eventemitter3** : communication interne modules
+* **tiny-emitter** : alternative légère pour events
+* **ajv** : validation JSON (TEF, configs)
+* **semver** : vérifier version des fichiers ou plugins
+
+---
+
+### **7️⃣ Tests / QA**
+
+* **jest** : tests unitaires et d’intégration
+* **@testing-library/react** : tests UI React
+* **mocha / chai** : alternative pour tests Node pur
+* **sinon** : mocks et spies
+* **supertest** : si serveur interne pour tests
+
+---
+
+### **8️⃣ Optional / Performance / Debug**
+
+* **debug** : logs modulaires
+* **perf_hooks** : mesurer performance (Node)
+* **source-map-support** : stack traces lisibles
+* **electron-devtools-installer** : installer DevTools pour debugging
+
+---
+
+Cette liste couvre **tous les besoins du projet** :
+
+* Core TEF et Accordéon
+* Tablature CADB / Corgeron / DES
+* BassLine / addFkey
+* Import / Export multi-format (TEF, MIDI, ABC, TXT, PDF/MusicXML)
+* Édition interactive
+* Validation et résolution de doigtés
+* UI Electron
+* Tests unitaires et d’intégration
+
+✅ Si tu veux, je peux maintenant te fournir **la version finale complète du cahier des charges**, avec **modules, fichiers, roadmap et librairies intégrées**, en **markdown prêt à remettre à un développeur**, pour que rien ne manque.
+
+Veux‑tu que je fasse ça ?
+Oui, absolument. On peut compléter cette liste avec d’autres bonnes pratiques et principes pour **guider le développeur** et s’assurer que le projet reste robuste et maintenable. Voici une version complète et professionnelle :
+
+---
+
+## **Principes et directives pour le développeur**
+
+### **1️⃣ Qualité professionnelle**
+
+* Code clair, lisible, structuré et commenté.
+* Respect des standards modernes (ES6+, modules, classes, const/let, etc.).
+* Nommer les variables et fonctions de façon explicite.
+* Documentation JSDoc ou équivalent pour toutes les classes et fonctions.
+* Modularité : chaque module doit pouvoir être testé indépendamment.
+
+### **2️⃣ Précision et rigueur**
+
+* Ne jamais produire de code approximatif ou "rapide mais fragile".
+* Toujours gérer les cas limites (ex: notes hors portée, Push/Draw impossible, fichiers corrompus).
+* Validation automatique des entrées/sorties.
+* Gestion des erreurs claire, avec messages explicites.
+
+### **3️⃣ Répondre au besoin du client**
+
+* Toujours vérifier que la fonctionnalité développée correspond à ce que le client souhaite.
+* Comparer la fonctionnalité à un exemple concret ou à un test utilisateur.
+* S’assurer que les options configurables (ex: CADB, Corgeron, DES, patterns BassLine/addFkey) produisent des résultats corrects.
+
+### **4️⃣ Répondre au besoin du projet**
+
+* Vérifier que chaque module est intégré dans l’écosystème TEF-Accordion.
+* Respecter la structure de fichiers, la roadmap et les conventions du projet.
+* Assurer la compatibilité multi-format (TEF, MIDI, ABC, TXT, PDF).
+
+### **5️⃣ Validation continue**
+
+* Avant de valider un module : "Est-ce que ça répond vraiment au besoin ?"
+* Utiliser tests unitaires et tests d’intégration pour chaque module.
+* Vérifier cohérence avec les autres modules (ex: Accordéon + Tablature + BassLine).
+
+### **6️⃣ Maintenance et évolutivité**
+
+* Le code doit être facilement maintenable par d’autres développeurs.
+* Prévoir des points d’extension (nouveaux claviers, nouveaux patterns, nouveaux formats).
+* Éviter le code dupliqué : factoriser et réutiliser.
+
+### **7️⃣ Communication et documentation**
+
+* Tenir à jour la documentation technique.
+* Communiquer régulièrement sur les difficultés ou choix techniques.
+* Signaler toute limitation ou compromis nécessaire pour la fonctionnalité.
+
+### **8️⃣ Respect des bonnes pratiques**
+
+* Utiliser linters et formatters (ESLint, Prettier) pour homogénéité.
+* Suivi Git rigoureux (commits clairs, branche feature, pull request).
+* Tester les modifications avant de les merger.
+* S’assurer que les performances restent correctes (gestion des grandes partitions, multiples pistes, calculs Push/Draw).
+
+### **9️⃣ Philosophie “Test & Vérifie”**
+
+* Toujours créer ou vérifier des exemples pour chaque fonctionnalité.
+* Pour chaque nouvelle fonctionnalité, vérifier :
+
+  * Cas normal
+  * Cas limite
+  * Cas d’erreur
+
+---
+
+Si tu veux, je peux maintenant **intégrer tout ça dans le cahier des charges final**, en **une version complète avec fichiers, modules, roadmap, libs et directives développeur**, prête à remettre telle quelle.
+
+Veux‑tu que je fasse ça ?
+
+
+Oui, absolument. Il faut anticiper **l’extensibilité du projet pour d’autres instruments** dès la conception. Voici comment on peut formaliser ça pour le cahier des charges et le guide développeur :
+
+---
+
+## **10️⃣ Extensibilité – prise en charge d’autres instruments**
+
+### **10.1 Architecture modulable**
+
+* Chaque instrument doit être un **module indépendant** avec son propre mapping, règles de doigtés, tablature si applicable.
+* Créer une interface générique pour instrument :
+
+  ```js
+  class Instrument {
+    getNotesAt(position) {}
+    getFingerings(note) {}
+    generateTablature(measure) {}
+    validateNotePlacement(note) {}
+  }
+  ```
+* Le module Accordéon devient un **module spécifique** qui implémente cette interface.
+* Tout nouvel instrument (piano, guitare, vielle, chromatique…) implémente la même interface pour pouvoir s’intégrer dans le reste du pipeline (import/export, UI, solver, validation).
+
+---
+
+### **10.2 Mapping et clavier**
+
+* Fournir des fichiers de mapping pour chaque instrument :
+
+  * Accordéon : `RH_2R_GC_21.json`, `LH_8Bass.json`
+  * Piano : `Piano88Keys.json`
+  * Guitare : `Guitar6Strings.json`
+* Les mappings définissent :
+
+  * Les touches/notes disponibles
+  * Les positions possibles
+  * Les contraintes de doigtés ou techniques spécifiques
+
+---
+
+### **10.3 Tablature / notation**
+
+* Chaque instrument peut avoir sa propre **notation ou tablature** :
+
+  * Accordéon : CADB, Corgeron, DES
+  * Guitare : tablature standard 6 cordes
+  * Piano : partition classique
+* Le système de génération de tablature doit être **instrument-agnostique** et appeler le module instrument pour résoudre positions et doigtés.
+
+---
+
+### **10.4 Solver et validation**
+
+* Le Solver doit être **paramétré par instrument** :
+
+  * Règles Push/Draw pour accordéon
+  * Règles doigts pour guitare (barres, accords)
+  * Main gauche/main droite pour piano
+* La validation doit vérifier la **cohérence selon l’instrument** :
+
+  * Notes impossibles
+  * Doigtés invalides
+  * Conflits de positions
+
+---
+
+### **10.5 UI et export**
+
+* UI Electron doit pouvoir **changer d’instrument** :
+
+  * Sélection d’instrument avant édition
+  * Affichage du mapping visuel correspondant
+  * Adaptation des patterns BassLine/addFkey ou équivalent selon instrument
+* Export multi-format reste générique : TEF, MIDI, ABC, TXT, PDF
+
+---
+
+### **10.6 Avantages**
+
+* Projet extensible et maintenable
+* Facilite l’ajout de nouveaux instruments sans réécrire le core
+* Permet de tester chaque instrument indépendamment
+* Compatible avec la roadmap actuelle (import/export, éditeur, validation, solver)
+
+---
+
+Si tu veux, je peux maintenant **mettre à jour le cahier des charges final complet**, avec :
+
+* Tous les modules et fichiers
+* Roadmap
+* Librairies recommandées
+* Directives pour le développeur
+* Extensibilité pour d’autres instruments
+
+et te le livrer **prêt à l’emploi**.
+
+Veux‑tu que je fasse ça ?
+
+Parfait. On va intégrer **les sections pertinentes** pour que le cahier des charges final soit complet sur ces aspects.
+
+---
+
+## **12️⃣ Points complémentaires retenus pour TEF-Accordion**
+
+### **12.1 Internationalisation / localisation**
+
+* Prévoir des textes et labels configurables pour différentes langues.
+* Stocker les traductions dans `config/locales/` (JSON ou YAML).
+* Interface et messages d’erreur doivent être traduisibles.
+* Prévoir mécanisme pour basculer facilement entre les langues.
+
+---
+
+### **12.2 Performance**
+
+* Optimiser le rendu des tablatures pour les partitions longues.
+* Optimiser la génération des solutions de doigtés pour les partitions complexes.
+* Implémenter lazy loading ou pagination pour l’éditeur de tablature si nécessaire.
+* Profilage et mesure de performances via `perf_hooks` ou équivalent.
+
+---
+
+### **12.3 Sauvegarde et reprise**
+
+* Sauvegarde automatique des fichiers en cours d’édition.
+* Reprise rapide des fichiers ouverts avec l’état de l’UI restauré.
+* Historique ou undo/redo pour modifications de tablature et doigtés.
+* Gestion des conflits lors de la reprise.
+
+---
+
+### **12.4 Logging et debugging**
+
+* Logs structurés avec niveaux configurable (debug/info/warn/error).
+* Fichiers de logs pour diagnostic.
+* Possibilité d’exporter un rapport de génération ou d’erreur pour l’utilisateur ou le support.
+
+---
+
+### **12.5 Sécurité et intégrité des fichiers**
+
+* Vérification des fichiers importés avant traitement.
+* Gestion des erreurs critiques sans planter l’application.
+* Backups automatiques pour éviter perte de données lors d’édition.
+* Validation stricte de la structure TEF, mappings et patterns avant traitement.
+
+---
+
+### **12.6 Extensibilité UI**
+
+* Prévoir que de nouveaux instruments ou modules puissent être ajoutés facilement.
+* Architecture modulable pour l’UI afin d’intégrer de nouvelles vues ou options.
+* Possibilité d’ajouter de nouveaux types de tablatures via des plugins/extensions.
+
+---
+
+### **12.7 Collaboration / multi-utilisateur (optionnel)**
+
+* Export/import de sessions pour partage.
+* Fusion de tablatures ou pistes si plusieurs utilisateurs travaillent sur le même morceau.
+* Gestion des conflits lors de modifications simultanées.
+
+---
+
+Ces points assurent que le projet sera **robuste, évolutif, performant et maintenable**, tout en laissant la place pour l’internationalisation et la collaboration future.
+
+---
+
+Si tu veux, je peux maintenant générer **le cahier des charges final complet**, **fusionnant tout ce qu’on a vu depuis le début** :
+
+* Modules et fichiers
+* Roadmap
+* Librairies
+* Directives développeur
+* Extensibilité instruments
+* Points complémentaires (12.1 à 12.7)
+
+Prêt à être remis à un développeur, en markdown ou PDF.
+
+Veux‑tu que je fasse ça ?
+

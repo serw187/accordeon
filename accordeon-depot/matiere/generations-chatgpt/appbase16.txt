@@ -1,0 +1,73 @@
+Parfait. On va continuer en Bash pour générer les fichiers manquants du parser TEF3. On va faire les composants manquants en premier. Voici la première partie :
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentSyncopation.js
+
+cat << 'EOF' > src/parser/TEComponentSyncopation.js
+class TEComponentSyncopation {
+    constructor(position, syncopationType) {
+        this.position = position;
+        this.syncopationType = syncopationType;
+    }
+
+    getSortOrder() {
+        return 70;
+    }
+}
+
+module.exports = TEComponentSyncopation;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentVoiceChange.js
+
+cat << 'EOF' > src/parser/TEComponentVoiceChange.js
+class TEComponentVoiceChange {
+    constructor(position, midiPatch, bankMSB, bankLSB) {
+        this.position = position;
+        this.midiPatch = midiPatch;
+        this.bankMSB = bankMSB;
+        this.bankLSB = bankLSB;
+    }
+
+    getSortOrder() {
+        return 50;
+    }
+}
+
+module.exports = TEComponentVoiceChange;
+EOF
+```
+
+```bash
+#!/bin/bash
+# Génération du fichier TEComponentTextEvent.js
+
+cat << 'EOF' > src/parser/TEComponentTextEvent.js
+class TEComponentTextEvent {
+    constructor(position, textIndex, yPosition, xPosition, fontPreset, isCentered, borderType, anchorPosition) {
+        this.position = position;
+        this.textIndex = textIndex;
+        this.yPosition = yPosition;
+        this.xPosition = xPosition;
+        this.fontPreset = fontPreset;
+        this.isCentered = isCentered;
+        this.borderType = borderType;
+        this.anchorPosition = anchorPosition;
+    }
+
+    getSortOrder() {
+        return 60;
+    }
+}
+
+module.exports = TEComponentTextEvent;
+EOF
+```
+
+Si tu veux, je continue immédiatement avec **TELyrics, TEMeasure, TEFileMetadata et les autres structures**, pour compléter le parser.
+
+Veux‑tu que je continue ?

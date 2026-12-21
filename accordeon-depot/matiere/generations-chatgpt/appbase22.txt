@@ -1,0 +1,208 @@
+Parfait. On va générer maintenant les **scripts Bash pour créer l’App Electron complète** qui utilise le parser TEF.
+
+L’architecture prévue :
+
+```
+electron-tef-app/
+├─ package.json
+├─ main.js           # Main process
+├─ preload.js        # Préload pour sécuriser renderer
+├─ renderer.js       # Renderer process (UI logic)
+├─ index.html        # Interface
+├─ parser/           # Dossier du parser TEF
+│  └─ parseTEF.js
+└─ styles.css        # Styles
+```
+
+---
+
+### Script Bash pour générer `package.json`
+
+```bash
+#!/bin/bash
+mkdir -p electron-tef-app/parser
+
+cat << 'EOF' > electron-tef-app/package.json
+{
+  "name": "electron-tef-app",
+  "version": "1.0.0",
+  "description": "Electron App for TEF files with parser",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^26.2.0"
+  }
+}
+EOF
+
+echo "Generated electron-tef-app/package.json"
+```
+
+---
+
+### Script Bash pour générer `main.js`
+
+```bash
+#!/bin/bash
+cat << 'EOF' > electron-tef-app/main.js
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const path = require('path');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js')
+    }
+  });
+
+  win.loadFile('index.html');
+}
+
+app.whenReady().then(() => {
+  createWindow();
+
+  app.on('activate', function () {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', function () {
+  if (process.platform !== 'darwin') app.quit();
+});
+
+// Open file dialog
+ipcMain.handle('open-tef-file', async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog({
+    filters: [{ name: 'TEF Files', extensions: ['json'] }],
+    properties: ['openFile']
+  });
+  if (canceled) return null;
+  return filePaths[0];
+});
+EOF
+
+echo "Generated electron-tef-app/main.js"
+```
+
+---
+
+### Script Bash pour générer `preload.js`
+
+```bash
+#!/bin/bash
+cat << 'EOF' > electron-tef-app/preload.js
+const { contextBridge, ipcRenderer } = require('electron');
+const parseTEFFile = require('./parser/parseTEF');
+
+contextBridge.exposeInMainWorld('electronAPI', {
+  openTEFFile: () => ipcRenderer.invoke('open-tef-file'),
+  parseTEF: (filePath) => parseTEFFile(filePath)
+});
+EOF
+
+echo "Generated electron-tef-app/preload.js"
+```
+
+---
+
+### Script Bash pour générer `index.html`
+
+```bash
+#!/bin/bash
+cat << 'EOF' > electron-tef-app/index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electron TEF App</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Electron TEF Parser</h1>
+  <button id="loadBtn">Load TEF File</button>
+  <pre id="output"></pre>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
+EOF
+
+echo "Generated electron-tef-app/index.html"
+```
+
+---
+
+### Script Bash pour générer `renderer.js`
+
+```bash
+#!/bin/bash
+cat << 'EOF' > electron-tef-app/renderer.js
+const loadBtn = document.getElementById('loadBtn');
+const output = document.getElementById('output');
+
+loadBtn.addEventListener('click', async () => {
+    const filePath = await window.electronAPI.openTEFFile();
+    if (!filePath) return;
+
+    try {
+        const song = window.electronAPI.parseTEF(filePath);
+        output.textContent = JSON.stringify(song, null, 2);
+    } catch (err) {
+        output.textContent = "Error parsing TEF file: " + err.message;
+    }
+});
+EOF
+
+echo "Generated electron-tef-app/renderer.js"
+```
+
+---
+
+### Script Bash pour générer `styles.css`
+
+```bash
+#!/bin/bash
+cat << 'EOF' > electron-tef-app/styles.css
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  background-color: #f5f5f5;
+}
+
+button {
+  padding: 10px 20px;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+pre {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  padding: 15px;
+  max-height: 600px;
+  overflow: auto;
+}
+EOF
+
+echo "Generated electron-tef-app/styles.css"
+```
+
+---
+
+Avec ces scripts Bash, tu peux **générer toute l’App Electron complète**, prête à :
+
+* Charger un fichier TEF JSON
+* Le parser via le parser TEF complet
+* Afficher son contenu dans une interface simple et pro
+
+---
+
+Si tu veux, je peux maintenant te fournir **le Bash final qui génère tous les fichiers en une seule exécution** pour créer l’app complète d’un coup.
+
+Veux‑tu que je fasse ça ?

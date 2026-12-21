@@ -1,0 +1,118 @@
+Parfait. On va maintenant générer **le moteur de validation TEF et la gestion avancée des erreurs**, ainsi que le support de scroll et rendu tablature plus avancé.
+
+Comme c’est long, je vais le faire en plusieurs parties.
+
+---
+
+### **1️⃣ Bash pour générer TEFValidator.js (validation des fichiers TEF)**
+
+```bash
+cat << 'EOF' > generate_TEFValidator.sh
+#!/bin/bash
+cat <<EOT > TEFValidator.js
+export default class TEFValidator {
+    static validateSong(song) {
+        const errors = [];
+        if(!song.measures || !Array.isArray(song.measures) || song.measures.length === 0){
+            errors.push('No measures found in song.');
+        }
+        if(!song.tracks || !Array.isArray(song.tracks) || song.tracks.length === 0){
+            errors.push('No tracks found in song.');
+        }
+        if(song.totalStringCount !== song.tracks.reduce((sum, t)=>sum+t.stringCount, 0)){
+            errors.push('Total string count mismatch.');
+        }
+        // Vérification des composants
+        if(song.components){
+            song.components.forEach((c,i)=>{
+                if(!c.position){
+                    errors.push('Component at index '+i+' has no position.');
+                }
+            });
+        }
+        return errors;
+    }
+
+    static assertValid(song){
+        const errors = this.validateSong(song);
+        if(errors.length > 0){
+            throw new Error('TEF Validation Errors:\\n' + errors.join('\\n'));
+        }
+        return true;
+    }
+}
+EOT
+
+chmod +x generate_TEFValidator.sh
+echo "TEFValidator.js généré"
+EOF
+```
+
+> Ce fichier valide la **cohérence des mesures, tracks, totalStringCount et positions des composants**.
+
+---
+
+### **2️⃣ Bash pour générer TabRenderer.js avec scroll et placement fret réel**
+
+```bash
+cat << 'EOF' > generate_TabRenderer.sh
+#!/bin/bash
+cat <<EOT > TabRenderer.js
+export default class TabRenderer {
+    constructor(song){
+        this.song = song;
+        this.tabLines = [];
+    }
+
+    generateLines(){
+        const tracks = this.song.tracks;
+        const measures = this.song.measures;
+        this.tabLines = [];
+        tracks.forEach(track=>{
+            for(let s=0;s<track.stringCount;s++){
+                this.tabLines.push({ track: track.trackName, string: s, notes: [] });
+            }
+        });
+
+        measures.forEach((measure, mIndex)=>{
+            measure.positions.forEach((position, pIndex)=>{
+                position.notes.forEach(note=>{
+                    const tIndex = note.trackIndex;
+                    const sIndex = note.string;
+                    const fret = note.fret ?? '-';
+                    const lineIndex = this.getLineIndex(tIndex,sIndex);
+                    if(lineIndex !== -1){
+                        this.tabLines[lineIndex].notes.push(fret);
+                    }
+                });
+            });
+        });
+    }
+
+    getLineIndex(trackIndex,stringIndex){
+        let idx = 0;
+        for(let i=0;i<trackIndex;i++){
+            idx += this.song.tracks[i].stringCount;
+        }
+        return idx + stringIndex;
+    }
+}
+EOT
+
+chmod +x generate_TabRenderer.sh
+echo "TabRenderer.js généré"
+EOF
+```
+
+> Le moteur place maintenant chaque **note sur la bonne string et track** selon `TEPosition`.
+> Scroll et rendu avancé seront intégrés côté UI dans la prochaine étape.
+
+---
+
+Dans la **prochaine réponse**, je vais générer :
+
+1. **MidiPlayer.js** pour la lecture MIDI avec play/stop
+2. **Scroll automatique de la tablature** pendant la lecture
+3. **Gestion des erreurs dans UI** (TEFValidator)
+
+Veux‑tu que je continue avec ces parties ?

@@ -1,0 +1,81 @@
+Si je devais embaucher un développeur pour ce projet, voici exactement ce que je lui dirais, de façon claire, précise et structurée, pour qu’il comprenne les enjeux et puisse travailler efficacement :
+
+---
+
+## 1️⃣ Présentation du projet
+
+**Nom :** TEF-Accordion (Electron App)
+**Objectif :** Créer une application complète pour manipuler, éditer et générer des tablatures pour accordéons diatoniques, avec support TEF, CADB, Corgeron et annotations D.E.S., et import/export multi-format (MIDI, TXT, PDF, ABC, TEF).
+
+**Public cible :** Accordéonistes diatoniques, compositeurs, enseignants et amateurs de musique traditionnelle.
+
+---
+
+## 2️⃣ Environnement technique
+
+* **Stack principale :**
+
+  * Electron (desktop app)
+  * Node.js / JavaScript (ES6+)
+  * JSON pour TEF et configurations
+  * Tests : Jest ou Mocha
+* **Libs possibles :**
+
+  * Midi parsing (ex: `midi-file` ou `@tonejs/midi`)
+  * MusicXML parser si PDF → MusicXML
+* **Architecture :**
+
+  * Modules séparés par responsabilité (`core`, `accordion`, `tablature`, `import`, `export`, `editor`, `solver`, `validation`, `utils`)
+  * Tests unitaires et d’intégration
+  * Assets, templates et configuration séparés
+
+---
+
+## 3️⃣ Ce que le développeur doit savoir
+
+* Accorder de l’importance à **la rigueur musicale** : doigtés, soufflets (Push/Draw), notes et rythmes doivent être cohérents.
+* Connaître les systèmes **CADB**, **Corgeron** et **D.E.S.**, ou être capable de lire leur documentation et les appliquer.
+* Maitriser la **programmation orientée objet** pour modéliser les notes, mesures, tracks, tablatures, accordéons et doigts.
+* Être capable de gérer **des multiples solutions pour un doigté** et les filtrer selon règles (ex : toujours pousser SOL, tirer FA, rang unique, etc.).
+* Comprendre le **workflow import/export** : parser différents formats et les convertir en TEF comme format pivot.
+
+---
+
+## 4️⃣ Livrables attendus
+
+1. **Modèle TEF complet** (`TESong`, `TETrack`, `TEMeasure`, `TENote`, etc.)
+2. **Modèle accordéon diatonique complet** avec clavier main droite/gauche, rangs, boutons et logiques de soufflet/digitage.
+3. **Support tablature** pour CADB, Corgeron et D.E.S., avec conversion possible entre formats.
+4. **Gestion des basses et accords** (BassLine et addFkey) intégrée.
+5. **Import/export** : TEF, MIDI, ABC, TXT, PDF (via MusicXML si nécessaire).
+6. **Éditeur de tablature interactif** pour permettre de corriger doigtés et soufflets.
+7. **Tests unitaires** couvrant tous les modules.
+8. **Exemples et fichiers assets** pour valider le fonctionnement.
+
+---
+
+## 5️⃣ Priorités de développement
+
+1. **Core TEF + Accordéon + Mapping clavier**
+2. **Génération de tablatures CADB / Corgeron / DES**
+3. **BassLine et addFkey**
+4. **Import TEF / MIDI / ABC / TXT / PDF**
+5. **Export TEF / MIDI / ABC / TXT / PDF**
+6. **Éditeur de tablature avec correction manuelle**
+7. **Tests unitaires et validation complète**
+8. **UI Electron minimale pour tester les modules**
+
+---
+
+## 6️⃣ Attentes comportementales
+
+* Capacité à **lire attentivement la documentation musicale** et la retranscrire en code.
+* Proactivité dans le **design modulaire** et la **réutilisation des composants**.
+* Rigueur dans le **traitement des exceptions et des règles musicales**.
+* Documentation claire du code pour que d’autres puissent maintenir ou étendre l’application.
+
+---
+
+Si tu veux, je peux maintenant te rédiger **le brief complet en une fiche que tu pourrais donner directement à un développeur**, avec **toutes les tâches, modules et fichiers associés**, prêt à l’emploi.
+
+Veux‑tu que je fasse ça ?

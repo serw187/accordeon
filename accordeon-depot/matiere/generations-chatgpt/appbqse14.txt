@@ -1,0 +1,23 @@
+
+
+
+----
+# =========================
+# PARTIE PRINT METADATA
+# =========================
+echo "\"printMetadata\": {" >> "$OUTPUT_FILE"
+pageFooter=$(grep '^pageFooter=' "$INPUT_FILE" | cut -d'=' -f2)
+firstHeader=$(grep '^firstPageHeader=' "$INPUT_FILE" | cut -d'=' -f2)
+secondaryHeader=$(grep '^secondaryPageHeader=' "$INPUT_FILE" | cut -d'=' -f2)
+
+echo "$(json_key "pageFooter" "\"$pageFooter\"")," >> "$OUTPUT_FILE"
+echo "$(json_key "firstPageHeader" "\"$firstHeader\"")," >> "$OUTPUT_FILE"
+echo "$(json_key "secondaryPageHeader" "\"$secondaryHeader\"")" >> "$OUTPUT_FILE"
+echo "}" >> "$OUTPUT_FILE"
+
+# =========================
+# FIN DU JSON
+# =========================
+echo "}" >> "$OUTPUT_FILE"
+
+echo "Parsing terminé. JSON généré dans $OUTPUT_FILE"

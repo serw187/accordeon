@@ -1,0 +1,178 @@
+Parfait ! Voici un **`package.json` minimal prêt à l’emploi** pour TEF-Accordion MVP, avec Electron, React, Tailwind, Zustand, et les librairies musicales essentielles, plus scripts pour dev et build.
+
+```json
+{
+  "name": "tef-accordion",
+  "version": "1.0.0",
+  "description": "Application desktop pour éditer et générer des tablatures pour accordéons diatoniques",
+  "main": "electron/main.js",
+  "author": "Ton Nom",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "concurrently \"npm:dev:react\" \"npm:dev:electron\"",
+    "dev:react": "cd src/renderer && npm start",
+    "dev:electron": "electron .",
+    "build": "electron-builder",
+    "test": "jest --coverage"
+  },
+  "dependencies": {
+    "electron": "^25.3.0",
+    "electron-builder": "^23.6.0",
+    "electron-reload": "^2.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "zustand": "^4.3.0",
+    "tailwindcss": "^3.3.0",
+    "framer-motion": "^10.12.16",
+    "lucide-react": "^0.277.0",
+    "konva": "^9.4.2",
+    "react-konva": "^18.1.1",
+    "clsx": "^2.0.0",
+    "@tonejs/midi": "^2.0.28",
+    "abcjs": "^6.0.0",
+    "musicxml-formatter": "^1.0.1",
+    "fs-extra": "^11.1.1",
+    "path": "^0.12.7",
+    "glob": "^10.2.7",
+    "lodash": "^4.17.21",
+    "uuid": "^9.0.1",
+    "ajv": "^8.13.2"
+  },
+  "devDependencies": {
+    "jest": "^29.6.4",
+    "@testing-library/react": "^14.0.0",
+    "concurrently": "^8.2.0"
+  },
+  "build": {
+    "appId": "com.example.tefaccordion",
+    "productName": "TEF-Accordion",
+    "directories": {
+      "buildResources": "assets",
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "electron/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.music"
+    },
+    "win": {},
+    "linux": {
+      "target": ["AppImage", "deb"]
+    }
+  }
+}
+```
+
+---
+
+### ✅ Points importants
+
+1. **`start`** : lance l’application Electron.
+2. **`dev`** : lance React et Electron en parallèle pour développement.
+3. **`build`** : compile l’app pour Windows/Mac/Linux avec `electron-builder`.
+4. Dépendances **minimales** pour un MVP fonctionnel.
+5. Possibilité d’ajouter PDF, SoundFonts, MIDI live plus tard.
+
+---
+
+Si tu veux, je peux te **préparer aussi un `tailwind.config.js` et la structure minimale du renderer React** pour que ton projet soit directement fonctionnel.
+Veux‑tu que je fasse ça ?
+Parfait ! Voici une **version “dépendances minimales” pour un MVP TEF-Accordion**, organisée par catégorie. Ces packages suffisent pour un éditeur de tablatures fonctionnel avec lecture MIDI simple et interface moderne :
+
+---
+
+### **1️⃣ Electron / Desktop**
+
+```json
+"electron": "^25.0.0",
+"electron-builder": "^23.0.0",
+"electron-reload": "^2.0.0"
+```
+
+* Electron + builder pour créer l’app et les installateurs.
+* Reload pour développement rapide.
+
+---
+
+### **2️⃣ UI / Frontend**
+
+```json
+"react": "^18.0.0",
+"react-dom": "^18.0.0",
+"zustand": "^4.0.0",
+"tailwindcss": "^3.3.0",
+"framer-motion": "^10.0.0",
+"lucide-react": "^0.277.0",
+"konva": "^9.4.0",
+"react-konva": "^18.1.0",
+"clsx": "^2.0.0"
+```
+
+* React pour UI.
+* Zustand pour état global léger.
+* Tailwind + framer-motion pour styles et animations.
+* Lucide-react pour icônes.
+* Konva / React-konva si tu veux un éditeur tablature graphique.
+* clsx pour gérer les classes CSS conditionnelles facilement.
+
+---
+
+### **3️⃣ Musical / Audio**
+
+```json
+"@tonejs/midi": "^2.0.0",
+"abcjs": "^6.0.0",
+"musicxml-formatter": "^1.0.0"
+```
+
+* @tonejs/midi pour lire et écrire MIDI.
+* abcjs pour notation ABC.
+* musicxml-formatter si tu veux gérer MusicXML.
+
+> ⚠️ Lecture live via MIDI ou SoundFont peut être ajouté plus tard si nécessaire.
+
+---
+
+### **4️⃣ Parsing / Fichiers**
+
+```json
+"fs-extra": "^11.0.0",
+"path": "^0.12.7",
+"glob": "^10.0.0",
+"lodash": "^4.17.21",
+"uuid": "^9.0.0",
+"ajv": "^8.13.0"
+```
+
+* fs-extra / path / glob pour gérer les fichiers et dossiers facilement.
+* lodash pour utils pratiques.
+* uuid pour ID uniques.
+* ajv pour validation JSON (utile pour stocker tablatures et préférences).
+
+---
+
+### **5️⃣ Tests / QA**
+
+```json
+"jest": "^29.6.0",
+"@testing-library/react": "^14.0.0"
+```
+
+* Jest + Testing Library pour tests unitaires et UI.
+
+---
+
+### ✅ Total Minimal
+
+* Avec ça, tu as **tout ce qu’il faut pour un MVP fonctionnel**.
+* Tu peux **ajouter ensuite** PDF export, SoundFonts, MIDI live ou YAML/CSV si tu veux enrichir l’app.
+
+---
+
+Si tu veux, je peux te **préparer un `package.json` complet prêt à l’emploi** pour ce MVP, avec scripts Electron/React inclus.
+Veux‑tu que je fasse ça ?
